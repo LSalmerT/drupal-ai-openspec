@@ -190,13 +190,15 @@ Both files are always created: `CLAUDE.md` for Claude Code and `AGENTS.md` for C
 Read `CLAUDE.example.md` and `AGENTS.example.md`, then help me create my own
 `CLAUDE.md` and `AGENTS.md` for a new Drupal project, each based on its own template.
 Ask me one section at a time about: DDEV project name, module prefix, theme name,
-custom modules, hosting platform, base branch, and CI/CD setup. Also ask me to
+custom modules, configuration sync directory, environment-specific config split
+directories (if any), hosting platform, base branch, and CI/CD setup. Also ask me to
 choose Drupal 10.1+ or Drupal 11. After I choose, consult the official Drupal system
 requirements and ask me to choose compatible PHP and MySQL versions; present
 only versions supported by that Drupal major version.
 Use my answers for both files and keep them consistent. Include the selected
 Drupal, PHP, and MySQL versions in both files, and ensure their Drupal guidance
-matches the selected Drupal version.
+matches the selected Drupal version. Include the confirmed config sync and split
+paths in both files; do not assume a `config/` directory.
 Once I confirm both files, delete `CLAUDE.example.md` and `AGENTS.example.md`
 from the project root.
 ```
@@ -212,7 +214,10 @@ asking me. Inspect, for example: `composer.json` and `composer.lock` (Drupal cor
 contrib versions and PHP constraints), `.ddev/config.yaml` (project name, PHP,
 database, docroot),
 `docroot/modules/custom` and `docroot/themes/custom` (module prefix, custom modules,
-theme name and tooling), `config/` (config sync and splits), `phpcs.xml` and
+theme name and tooling), `settings.php` and included settings files (the
+`$settings['config_sync_directory']` value), that configured sync directory, and
+Config Split settings plus their environment-specific directories. Do not assume
+the sync directory is named `config/`. Also inspect `phpcs.xml` and
 `phpstan.neon` (coding standards), CI/CD files such as `.github/workflows` (pipelines
 and hosting platform), `git log` and branches (base branch, branch naming, commit
 message format), and existing tests.
@@ -226,6 +231,9 @@ versions; do not silently change the configuration. For anything else you could 
 find or are unsure about, ask me one question at a time.
 Use the confirmed Drupal, PHP, and MySQL versions in both files, keep them
 consistent, and ensure their Drupal guidance matches the selected Drupal version.
+Include the verified config sync directory and environment-specific split paths
+in both files. If they cannot be confirmed from the repository, ask me rather
+than assuming a directory name.
 Do not invent values. Only write the files once I confirm.
 Once I confirm both files, delete `CLAUDE.example.md` and `AGENTS.example.md`
 from the project root.

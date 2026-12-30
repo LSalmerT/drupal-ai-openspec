@@ -42,7 +42,8 @@ Storybook 9 + ViteJS 6, SDC components in `components/`, PostCSS, ESLint, Stylel
 
 ## Key Paths
 
-- Config: `config/default/` (base), `config/envs/` (env overrides) — managed via `config_split`
+- Config sync: `<configured directory>` (the value of `$settings['config_sync_directory']`)
+- Environment-specific config: `<split directories or none>` (mechanism: `<config_split, other, or none>`)
 - Tests: `tests/src/ExistingSite/` (DTT / `ExistingSiteBase`)
 - Drush commands: `drush/Commands/MyProject/`
 - Patches: `patches/` via `cweagans/composer-patches`
