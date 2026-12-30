@@ -1,17 +1,22 @@
-# Drupal AI
+# Drupal AI + OpenSpec
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Drupal 11](https://img.shields.io/badge/Drupal-11-0678BE?logo=drupal&logoColor=white)](https://www.drupal.org)
-[![Claude Code](https://img.shields.io/badge/Claude_Code-compatible-blueviolet)](https://claude.ai/code)
-[![Codex](https://img.shields.io/badge/Codex-compatible-412991)](https://openai.com/codex)
-[![skills.sh](https://img.shields.io/badge/skills.sh-listed-brightgreen)](https://skills.sh)
+A reusable AI development toolkit for Drupal 11 projects, combining the Drupal skills and workflows from [drupal-ai](https://github.com/edutrul/drupal-ai) with [OpenSpec](https://github.com/Fission-AI/OpenSpec) for spec-driven development (SDD). Compatible with Claude Code, OpenAI Codex, Cursor, and GitHub Copilot.
 
-A production-tested AI toolkit for Drupal 11 development — compatible with Claude Code, OpenAI Codex, Cursor, and GitHub Copilot.
+This repository is an organization-level starting point to customize and adapt for future Drupal projects. The AI configuration lives alongside OpenSpec's specifications and change artifacts, so teams can plan and implement project changes from agreed specifications.
 
-This repository serves a dual purpose:
+## System Requirements
 
-1. **Active Drupal 11 project** — the AI configuration is actively used on a real Drupal 11 / DDEV / Acquia Cloud project.
-2. **Reusable contribution** — the `.claude/` folder is project-agnostic and can be dropped into any Drupal project.
+Install these tools on the development system before using this toolkit with a Drupal project:
+
+| Dependency | Purpose |
+|---|---|
+| OpenSpec CLI | Create and manage specifications and change artifacts |
+| Git | Version control and repository workflows |
+| DDEV | Configure and run the local Drupal development environment |
+| Docker | Container runtime used by DDEV |
+| Node.js and npm | Run the OpenSpec CLI and JavaScript-based frontend tooling |
+
+Use versions supported by the target Drupal project and the respective tools; this repository does not pin system dependency versions.
 
 ---
 
@@ -106,6 +111,12 @@ Always-loaded context files that shape AI behavior in this project.
 | `tooling.md` | All commands run inside DDEV |
 | `workflow.md` | Branch naming, commit message format, PR target branch |
 
+### OpenSpec (`/openspec`)
+
+OpenSpec provides the spec-driven development workflow for project changes. Keep enduring product and technical requirements in `openspec/specs/`; create proposed changes in `openspec/changes/`, refine their specifications and tasks, implement the approved change, then archive it when complete.
+
+The repository is initialized with the `spec-driven` schema. Update `openspec/config.yaml` with context and artifact rules that are specific to each Drupal project.
+
 ### Hooks (`/hooks`)
 
 Shell scripts triggered automatically by AI tool events (Claude Code hooks).
@@ -117,25 +128,112 @@ Shell scripts triggered automatically by AI tool events (Claude Code hooks).
 
 ---
 
-## Setup for a New Project
+## Adopt in a New or Existing Drupal Project
 
-### 1. Copy the `.claude/` folder
+These steps apply both to new Drupal projects and to projects that already exist.
+
+### 1. Copy the AI toolkit and OpenSpec setup
+
+**Existing projects:** before copying, verify that the destination project has none of `.claude/`, `.codex/`, `openspec/`, `CLAUDE.md` or `AGENTS.md`. The copy commands below would overwrite or mix with them. If any exist, stop and merge manually instead of copying.
+
+```bash
+cd /path/to/your-project
+ls -d .claude .codex openspec CLAUDE.md AGENTS.md 2>/dev/null
+```
+
+The command above must print nothing. Then copy the toolkit:
 
 ```bash
 cp -r /path/to/this-repo/.claude /path/to/your-project/.claude
+cp -r /path/to/this-repo/.codex /path/to/your-project/.codex
+cp -r /path/to/this-repo/openspec /path/to/your-project/openspec
 ```
 
-### 2. Generate your `CLAUDE.md` / `AGENTS.md`
+Also copy both templates to the project root. They are the input for the next step and are not the final files:
 
-`CLAUDE.example.md` (Claude Code) and `AGENTS.example.md` (Codex) are production-grade references. Rather than editing by hand, paste this prompt into your AI tool:
+```bash
+cp /path/to/this-repo/CLAUDE.example.md /path/to/your-project/CLAUDE.example.md
+cp /path/to/this-repo/AGENTS.example.md /path/to/your-project/AGENTS.example.md
+```
+
+`CLAUDE.md` and `AGENTS.md` are created in the next step.
+
+### 2. Generate your `CLAUDE.md` and `AGENTS.md`
+
+Both files are always created: `CLAUDE.md` for Claude Code and `AGENTS.md` for Codex. `CLAUDE.example.md` and `AGENTS.example.md` are production-grade references for each. Rather than editing by hand, paste one of these prompts into your AI tool.
+
+**New project** (nothing to analyze yet):
 
 ```
-Read `CLAUDE.example.md` and help me create my own `CLAUDE.md` for a new Drupal project.
+Read `CLAUDE.example.md` and `AGENTS.example.md`, then help me create my own
+`CLAUDE.md` and `AGENTS.md` for a new Drupal project, each based on its own template.
 Ask me one section at a time about: DDEV project name, module prefix, theme name,
 custom modules, hosting platform, base branch, and CI/CD setup.
+Use my answers for both files and keep them consistent.
+Once I confirm both files, delete `CLAUDE.example.md` and `AGENTS.example.md`
+from the project root.
 ```
 
-### 3. Set up team mappings (GitHub + Jira users)
+**Existing project** (the AI analyzes the codebase first):
+
+```
+Read `CLAUDE.example.md` and `AGENTS.example.md`, then analyze this existing Drupal
+project to create my own `CLAUDE.md` and `AGENTS.md`, each based on its own template.
+
+First, extract as much information as possible from the repository itself, without
+asking me. Inspect, for example: `composer.json` and `composer.lock` (Drupal core and
+contrib versions), `.ddev/config.yaml` (project name, PHP, database, docroot),
+`docroot/modules/custom` and `docroot/themes/custom` (module prefix, custom modules,
+theme name and tooling), `config/` (config sync and splits), `phpcs.xml` and
+`phpstan.neon` (coding standards), CI/CD files such as `.github/workflows` (pipelines
+and hosting platform), `git log` and branches (base branch, branch naming, commit
+message format), and existing tests.
+
+Then show me what you found and mark each value as confirmed from a file or inferred.
+For anything you could not find or are unsure about, ask me one question at a time.
+Use the same findings for both files and keep them consistent.
+Do not invent values. Only write the files once I confirm.
+Once I confirm both files, delete `CLAUDE.example.md` and `AGENTS.example.md`
+from the project root.
+```
+
+The templates are only inputs: they must not remain in the project after `CLAUDE.md` and `AGENTS.md` are created.
+
+### 3. Configure OpenSpec for the project
+
+Edit `openspec/config.yaml` to add context and rules that agents should follow when creating proposals, specifications, and tasks. Put the project's lasting requirements in `openspec/specs/`; use change folders under `openspec/changes/` to propose and deliver updates.
+
+### 4. Make the skills available to your AI tool
+
+Skills live in `.claude/skills/` and are native to Claude Code, which needs no extra steps. The knowledge is plain markdown, so it can be reused in other tools. Run this once per project clone.
+
+**OpenAI Codex** reads skills from `.codex/skills/`. Symlink it to `.claude/skills/` so both tools share the same skills:
+
+```bash
+ln -s ../.claude/skills .codex/skills
+```
+
+See [`.codex/README.md`](.codex/README.md) for details.
+
+**Cursor** loads rules from `.cursor/rules/`. Symlink the skills you want as rules:
+
+```bash
+mkdir -p .cursor/rules
+for skill in .claude/skills/*/; do
+  ln -s "../../${skill}SKILL.md" ".cursor/rules/$(basename "$skill").md"
+done
+```
+
+**GitHub Copilot** reads `.github/copilot-instructions.md` as custom instructions. Concatenate the skills you want into that file:
+
+```bash
+mkdir -p .github
+cat .claude/skills/drupal-hooks/SKILL.md .claude/skills/drupal-services/SKILL.md >> .github/copilot-instructions.md
+```
+
+To add more skills later, install them with `npx skills add https://github.com/LSalmerT/drupal-ai-openspec --skill SKILL_NAME`. Codex picks them up through the symlink; for Cursor and Copilot, repeat the commands above.
+
+### 5. Set up team mappings (GitHub + Jira users)
 
 If your project uses GitHub PRs and Jira, the PR commands (`/create-pr`, `/review-pr`, `/ready-pr-in-review`) rely on a GitHub username → Jira name/email mapping. Without it, reviewer assignment and Jira sync won't work.
 
@@ -145,11 +243,11 @@ cp .claude/data/mappings.example.json .claude/data/mappings.json
 
 Edit `mappings.json` and add your team's entries.
 
-### 4. Adjust `settings.json`
+### 6. Adjust `settings.json`
 
 Review `.claude/settings.json` and update the `permissions` block to match your toolchain. The defaults assume DDEV + GitHub CLI. If you use Acquia CLI, copy `settings.local.example.json` to `settings.local.json` and add the `acli` entries.
 
-### 5. Adjust workflow rules
+### 7. Adjust workflow rules
 
 Edit `.claude/rules/workflow.md` to match your branch naming, commit format, and PR conventions.
 
@@ -168,15 +266,15 @@ These files are gitignored because they contain project-specific or sensitive da
 
 ---
 
-## Author
+## Upstream Project
 
-**Eduardo Telaya** — [eduardotelaya.com](https://eduardotelaya.com) · [LinkedIn](https://www.linkedin.com/in/edutrul/)
+This repository is a fork and adaptation of [drupal-ai](https://github.com/edutrul/drupal-ai), created by [Eduardo Telaya](https://eduardotelaya.com) ([LinkedIn](https://www.linkedin.com/in/edutrul/)). The upstream copyright and MIT license notice are preserved in [`LICENSE`](LICENSE).
 
 ---
 
 ## Credits
 
-Inspired by and built with reference to:
+Additional references:
 
 - [drupal-at-your-fingertips](https://skills.sh/grasmash/drupal-claude-skills/drupal-at-your-fingertips) by Selwyn Polit / Greg Sherwood — the original Drupal Claude skills reference
 - [drupal-expert](https://skills.sh/madsnorgaard/agent-resources/drupal-expert) by Mads Nørgaard — comprehensive Drupal agent resource
@@ -185,8 +283,6 @@ Inspired by and built with reference to:
 
 ## About This Project
 
-This configuration is battle-tested on a production Drupal 11 platform powering 150+ sites, running on DDEV locally and deployed to Acquia Cloud via GitHub Actions.
+Drupal AI + OpenSpec is a reusable AI configuration and OpenSpec starter for adapting across Drupal projects; it is not a Drupal application.
 
-Stack: Drupal 11 / PHP 8.3 / MySQL 8.0 / DDEV / Acquia Cloud / Storybook 9 + ViteJS 6.
-
-The `.claude/` folder is intentionally decoupled from the Drupal codebase so it can be maintained and contributed independently. Codex users can symlink `.claude/skills` into `.codex/skills` — see [`.codex/README.md`](.codex/README.md).
+The `.claude/`, `.codex/`, and `openspec/` directories are intended to be adapted for each project's Drupal codebase. Codex users can symlink `.claude/skills` into `.codex/skills` — see [`.codex/README.md`](.codex/README.md).

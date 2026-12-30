@@ -9,7 +9,7 @@ All PHP/Drush commands run inside DDEV. Main branch: `develop`.
 # Cache / config
 ddev drush cr && ddev drush cim && ddev drush cex && ddev drush updb
 
-# Frontend
+# Frontend (my_theme theme)
 ddev exec 'cd docroot/themes/custom/my_theme && npm run dev'
 ddev exec 'cd docroot/themes/custom/my_theme && npm run build'
 
@@ -27,6 +27,7 @@ ddev exec vendor/bin/phpunit tests/
 - `myproject_auth` — SSO / OpenID Connect helpers
 - `myproject_content` — Default content + test users export/import
 - `myproject_icons` — Icon media entities from YAML
+- `myproject_linkit` — Custom Linkit matchers for CTA links
 - `myproject_menu` — Menu alterations
 - `myproject_paragraphs` — Paragraph alterations
 - `myproject_schema` — JSON-LD structured data in `<head>`
@@ -43,6 +44,10 @@ Storybook 9 + ViteJS 6, SDC components in `components/`, PostCSS, ESLint, Stylel
 - Tests: `tests/src/ExistingSite/` (DTT / `ExistingSiteBase`)
 - Drush commands: `drush/Commands/MyProject/`
 - Patches: `patches/` via `cweagans/composer-patches`
+
+## Patched Contrib Modules
+
+- `drupal/default_content` (2), `drupal/paragraphs_ee` (1), `drupal/tb_megamenu` (1)
 
 ## Naming Conventions
 
