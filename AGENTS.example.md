@@ -1,6 +1,6 @@
 # MY_PROJECT Drupal 11
 
-Drupal 11 / PHP 8.3 / MySQL 8.0 / DDEV (`my-project`) / Acquia Cloud via GitHub Actions.
+Drupal 11 / PHP 8.3 / MySQL 8.0 / DDEV (`my-project`)
 All PHP/Drush commands run inside DDEV. Main branch: `develop`.
 
 ## Commands

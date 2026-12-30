@@ -27,10 +27,8 @@
       "Bash(drush sql-drop:*)",
       "Bash(ddev drush site:install:*)",
       "Bash(drush site:install:*)",
-      "Bash(acli jira workitem transition:*)",
-      "Bash(acli jira workitem assign:*)",
-      "Bash(acli jira workitem comment:*)",
-      "Bash(acli jira workitem comment create:*)"
+      "Bash(.claude/scripts/jira-api.sh POST *)",
+      "Bash(.claude/scripts/jira-api.sh PUT *)"
     ],
     "allow": [
       "Read(.claude/**)",
@@ -95,9 +93,7 @@
 
       "Bash(ddev phpunit*)",
 
-      "Bash(acli auth status*)",
-      "Bash(acli jira project list*)",
-      "Bash(acli jira workitem view*)",
+      "Bash(.claude/scripts/jira-api.sh GET *)",
 
       "Bash(open *)",
       "Bash(docker info*)",

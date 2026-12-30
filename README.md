@@ -20,6 +20,20 @@ Install these tools on the development system before using this toolkit with a D
 
 Use versions supported by the target Drupal project and the respective tools; this repository does not pin system dependency versions.
 
+### Check the requirements with your AI tool
+
+Instead of checking each tool by hand, ask your AI assistant to do it. Paste this prompt in Claude Code, Codex or similar:
+
+```text
+Check that this machine meets the "System Requirements" section of README.md.
+For each dependency in the table, run `command -v <tool>` and `<tool> --version`
+(openspec, git, ddev, docker, node, npm, gh, curl). Do not install anything and
+do not change any file. Report a table with dependency, installed version and
+status (OK / MISSING), marking `gh` and `curl` as optional. Then list what is
+missing and how to install it on my operating system, and wait for my
+confirmation before installing anything.
+```
+
 ---
 
 ## What's Included
@@ -443,9 +457,17 @@ Edit `mappings.json` and keep only the section for your provider under `git_to_j
 
 Bitbucket has no PR labels, so label steps are skipped there. Read-only API calls run without prompting; any write (create, comment, approve, update) asks for confirmation.
 
+**Jira access.** No Jira CLI is required; [`.claude/scripts/jira-api.sh`](.claude/scripts/jira-api.sh) calls the Jira Cloud REST API with `curl` (custom domains work). Export these variables in your shell (never commit them); the operations are documented in [`.claude/data/jira.md`](.claude/data/jira.md). If they are missing, the Jira steps are skipped and listed as manual actions.
+
+| Variable | Value |
+|---|---|
+| `JIRA_BASE_URL` | Site URL, e.g. `https://jira.example.com` |
+| `JIRA_EMAIL` | Atlassian account email |
+| `JIRA_API_TOKEN` | Atlassian API token |
+
 ### 6. Adjust `settings.json`
 
-Review `.claude/settings.json` and update the `permissions` block to match your toolchain. The defaults assume DDEV + GitHub CLI; Bitbucket access goes through `.claude/scripts/bitbucket-api.sh` (read-only `GET` allowed, writes prompt).
+Review `.claude/settings.json` and update the `permissions` block to match your toolchain. The defaults assume DDEV + GitHub CLI; Bitbucket and Jira access go through `.claude/scripts/bitbucket-api.sh` and `.claude/scripts/jira-api.sh` (read-only `GET` allowed, writes prompt).
 
 ### 7. Adjust workflow rules
 

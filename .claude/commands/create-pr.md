@@ -1,7 +1,7 @@
 ---
 name: create-pr
 description: Create a Pull Request (GitHub or Bitbucket) from the current branch targeting develop, with correct PRJ-XXX title format, Jira link in the body, and optional Jira status sync.
-allowed-tools: Bash(git branch --show-current:), Bash(git log *:), Bash(git push *:), Bash(git remote get-url:*), Bash(gh pr create:), Bash(gh pr view:), Bash(.claude/scripts/bitbucket-api.sh:*), Bash(acli jira auth status:), Bash(acli jira workitem view:), Bash(acli jira workitem transition:), Bash(cat .claude/data/mappings.json:), Read
+allowed-tools: Bash(git branch --show-current:), Bash(git log *:), Bash(git push *:), Bash(git remote get-url:*), Bash(gh pr create:), Bash(gh pr view:), Bash(.claude/scripts/bitbucket-api.sh:*), Bash(.claude/scripts/jira-api.sh:*), Bash(cat .claude/data/mappings.json:), Read
 ---
 
 # Create PR
@@ -105,25 +105,15 @@ If user chose not to draft → omit `--draft` (GitHub) or set `"draft": false` (
 
 ### 6. Jira auth check
 
-```bash
-acli jira auth status
-```
+Run the **Check access** operation from `.claude/data/jira.md` (`jira-api.sh GET /myself`). Read that file first for all Jira calls.
 
-If fails → skip Jira steps silently, list as manual action in summary.
+If fails or the `JIRA_*` variables are missing → skip Jira steps silently, list as manual action in summary.
 
 ---
 
 ### 7. Move Jira ticket to In Progress (if not already)
 
-```bash
-acli jira workitem view <ticket>
-```
-
-If current status is not `In Progress` → transition it:
-
-```bash
-acli jira workitem transition --key <ticket> --status "In Progress"
-```
+Run **View ticket**. If current status is not `In Progress` → run **Move to status** with "In Progress".
 
 If already `In Progress` → skip silently.
 
@@ -150,5 +140,5 @@ Include the PR URL.
 - Default to draft — the `/ready-pr-in-review` command promotes it when ready
 - Never commit or push unrelated changes
 - Jira failure must never block PR creation
-- Never run `acli jira auth login` automatically — it is interactive
+- Never echo `JIRA_API_TOKEN`
 - On Bitbucket, never run an API write without the PR details confirmed in step 4; never echo `BITBUCKET_API_TOKEN`

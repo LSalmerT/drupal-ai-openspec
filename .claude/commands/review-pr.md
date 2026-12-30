@@ -1,7 +1,7 @@
 ---
 name: review-pr
 description: Review a GitHub or Bitbucket Pull Request end to end. Use when the user shares a PR URL or PR number and wants the PR prepared locally for review, analyzed using project rules, optionally commented on in the Git provider, and optionally synchronized to Jira based on the review outcome.
-allowed-tools: Bash(gh auth status:), Bash(gh auth switch:), Bash(gh pr view:), Bash(gh pr diff:), Bash(gh pr comment:), Bash(gh pr review:), Bash(.claude/scripts/bitbucket-api.sh:*), Bash(git remote get-url:*), Bash(git fetch:), Bash(git checkout:), Bash(git pull:), Bash(git stash:), Bash(ddev describe:), Bash(ddev start:), Bash(composer install:), Bash(drush cim:), Bash(drush updb:), Bash(drush cr:), Bash(drush uli:), Bash(phpcs *:), Bash(open *:), Bash(acli jira auth status:), Bash(acli jira workitem view:), Bash(acli jira workitem transition:), Bash(acli jira workitem assign:), Bash(acli jira workitem comment create:), Bash(cat .claude/data/mappings.json:*), Read, Glob, Grep
+allowed-tools: Bash(gh auth status:), Bash(gh auth switch:), Bash(gh pr view:), Bash(gh pr diff:), Bash(gh pr comment:), Bash(gh pr review:), Bash(.claude/scripts/bitbucket-api.sh:*), Bash(git remote get-url:*), Bash(git fetch:), Bash(git checkout:), Bash(git pull:), Bash(git stash:), Bash(ddev describe:), Bash(ddev start:), Bash(composer install:), Bash(drush cim:), Bash(drush updb:), Bash(drush cr:), Bash(drush uli:), Bash(phpcs *:), Bash(open *:), Bash(.claude/scripts/jira-api.sh:*), Bash(cat .claude/data/mappings.json:*), Read, Glob, Grep
 ---
 
 # Review PR
@@ -27,7 +27,7 @@ Use this command when the user provides a PR URL or number and wants to:
 - Inside correct repo
 - Git provider (GitHub via `gh`; Bitbucket via `.claude/scripts/bitbucket-api.sh`) is detected from `git remote get-url origin`; read `.claude/data/git-providers.md` first and use its operation table. Never print tokens.
 - Uses DDEV + Drupal
-- Uses Jira via `acli`
+- Uses Jira via `.claude/scripts/jira-api.sh`; read `.claude/data/jira.md` before any Jira call
 - Mappings at `.claude/data/mappings.json`
 
 ---
@@ -281,13 +281,9 @@ If no Jira ticket → skip entirely, no ask.
 
 ## Jira auth check
 
-Run:
-```bash
-acli jira auth status
-```
+Run the **Check access** operation from `.claude/data/jira.md` (`jira-api.sh GET /myself`).
 
-If fails → skip all Jira steps silently, do not ask the user to log in.
-To fix auth outside this command: `acli jira auth login`
+If fails or the `JIRA_*` variables are missing → skip all Jira steps silently, do not ask for credentials.
 
 ---
 
@@ -330,11 +326,7 @@ Still needs one more approval before we can merge. Here's a quick summary of wha
 
 If mapping exists:
 
-```bash
-acli jira workitem assign --key <ticket> --assignee "<mapped>"
-acli jira workitem transition --key <ticket> --status "In Progress"
-acli jira workitem comment create --key <ticket> --body "<comment>"
-```
+Run, in order: **Assign** (resolve `<mapped>` email with **Find user**), **Move to status** "In Progress", **Comment**.
 
 Resolve the PR author's full name from mappings.
 
@@ -358,10 +350,7 @@ If mapping missing:
 
 If mapping exists, assign the PR author from mappings.
 
-```bash
-acli jira workitem assign --key <ticket> --assignee "<mapped>"
-acli jira workitem comment create --key <ticket> --body "<comment>"
-```
+Run **Assign** (resolve `<mapped>` email with **Find user**), then **Comment**.
 
 (No status change)
 

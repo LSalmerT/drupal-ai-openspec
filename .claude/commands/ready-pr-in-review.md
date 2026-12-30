@@ -1,7 +1,7 @@
 ---
 name: ready-pr-in-review
 description: Move a PR (GitHub or Bitbucket) from Draft to Ready for Review, assign a reviewer, add labels where supported, and sync the related Jira ticket to In Review with the correct assignee.
-allowed-tools: Bash(gh pr list:), Bash(gh pr view:), Bash(gh pr ready:), Bash(gh pr edit:), Bash(gh label list:), Bash(gh label create:), Bash(.claude/scripts/bitbucket-api.sh:*), Bash(acli jira auth status:), Bash(acli jira workitem view:), Bash(acli jira workitem transition:), Bash(acli jira workitem assign:), Bash(acli jira workitem comment create:), Bash(git remote -v:), Bash(git remote get-url:*), Bash(cat .claude/data/mappings.json:), Read, Grep
+allowed-tools: Bash(gh pr list:), Bash(gh pr view:), Bash(gh pr ready:), Bash(gh pr edit:), Bash(gh label list:), Bash(gh label create:), Bash(.claude/scripts/bitbucket-api.sh:*), Bash(git remote -v:), Bash(git remote get-url:*), Bash(.claude/scripts/jira-api.sh:*), Bash(cat .claude/data/mappings.json:), Read, Grep
 ---
 
 # Put PR in Review
@@ -113,20 +113,16 @@ gh pr edit <number-or-url> --add-label "<label>"
 
 ### 6. Jira auth check
 
-```bash
-acli jira auth status
-```
+Run the **Check access** operation from `.claude/data/jira.md` (`jira-api.sh GET /myself`). Read that file first for all Jira calls.
 
-If fails → skip all Jira steps silently, list them as manual actions in the final summary.
-Do not ask the user to log in. To fix outside this command: `acli jira auth login`
+If fails or the `JIRA_*` variables are missing → skip all Jira steps silently, list them as manual actions in the final summary.
+Do not ask the user for credentials.
 
 ---
 
 ### 7. Verify Jira ticket
 
-```bash
-acli jira workitem view <ticket>
-```
+Run the **View ticket** operation.
 
 If ticket not found → skip Jira steps, report in summary.
 
@@ -134,11 +130,7 @@ If ticket not found → skip Jira steps, report in summary.
 
 ### 8. Move Jira ticket to In Review
 
-> The UI shows **"Ready for Code Review"** but the CLI status name is **`In Review`**.
-
-```bash
-acli jira workitem transition --key <ticket> --status "In Review"
-```
+Run **Move to status** with the target status `In Review`. If your Jira workflow names it differently (e.g. "Ready for Code Review"), adjust the status name here.
 
 ---
 
@@ -155,11 +147,9 @@ Resolution priority:
 2. Not found → fall back to Jira user lookup
 3. No confident match → ask the user before assigning
 
-```bash
-acli jira workitem assign --key <ticket> --assignee "<email>"
-```
+Resolve the email to an `accountId` with **Find user**, then run **Assign**.
 
-Always use email from mappings — never display names, account-id, or assignee-id.
+Always start from the email in mappings — never display names.
 
 ---
 
@@ -178,9 +168,7 @@ Build the Jira comment by combining:
 - Reviewer (full name from mappings if available)
 - The **full PR body** as-is (preserve all sections, headings, code blocks)
 
-```bash
-acli jira workitem comment create --key <ticket> --body "<comment>"
-```
+Post it with the **Comment** operation.
 
 Comment body template:
 
@@ -225,11 +213,8 @@ List any remaining manual steps if Jira was skipped.
 - If URL provided, do not ask for PR number
 - Only create labels if the user confirmed them in step 2
 - Always use `.claude/data/mappings.json` (`git_to_jira.<provider>`) for provider → Jira email resolution
-- Never use display names, account-id, or assignee-id for Jira assignment
+- Never use display names for Jira assignment; resolve the mapped email to an `accountId`
 - Jira auth failure → skip Jira silently, never block the Git provider flow
 - On Bitbucket, an update replaces the reviewer list: always resend the existing reviewers
 - Never echo `BITBUCKET_API_TOKEN`
-- Never run `acli jira auth login` automatically — it is interactive
-- CLI status name is `In Review`, not the UI label "Ready for Code Review"
-- `acli jira workitem view` uses a positional argument (no `--key`)
-- `acli jira workitem transition`, `assign`, `comment create` use `--key`
+- Never echo `JIRA_API_TOKEN`
