@@ -22,7 +22,7 @@ Use versions supported by the target Drupal project and the respective tools; th
 
 ### Check the requirements with your AI tool
 
-Instead of checking each tool by hand, ask your AI assistant to do it. Paste this prompt in Claude Code, Codex or similar:
+Instead of checking each tool by hand, ask your AI assistant to do it. Paste this prompt:
 
 ```text
 Check that this machine meets the "System Requirements" section of README.md.
