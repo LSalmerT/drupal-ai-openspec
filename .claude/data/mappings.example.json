@@ -1,12 +1,16 @@
 {
-  "github_to_jira": {
-    "github-username": {
-      "name": "Full Name",
-      "email": "email@example.com"
+  "git_to_jira": {
+    "github": {
+      "github-username": {
+        "name": "Full Name",
+        "email": "email@example.com"
+      }
     },
-    "another-username": {
-      "name": "Another Person",
-      "email": "another@example.com"
+    "bitbucket-cloud": {
+      "557058:00000000-0000-0000-0000-000000000000": {
+        "name": "Another Person",
+        "email": "another@example.com"
+      }
     }
   }
 }

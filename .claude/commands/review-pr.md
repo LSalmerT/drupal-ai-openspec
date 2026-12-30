@@ -1,12 +1,12 @@
 ---
 name: review-pr
-description: Review a GitHub Pull Request end to end. Use when the user shares a GitHub PR URL or PR number and wants the PR prepared locally for review, analyzed using project rules, optionally commented on in GitHub, and optionally synchronized to Jira based on the review outcome.
-allowed-tools: Bash(gh auth status:), Bash(gh auth switch:), Bash(gh pr view:), Bash(gh pr diff:), Bash(gh pr comment:), Bash(gh pr review:), Bash(git fetch:), Bash(git checkout:), Bash(git pull:), Bash(git stash:), Bash(ddev describe:), Bash(ddev start:), Bash(composer install:), Bash(drush cim:), Bash(drush updb:), Bash(drush cr:), Bash(drush uli:), Bash(phpcs *:), Bash(open *:), Bash(acli jira auth status:), Bash(acli jira workitem view:), Bash(acli jira workitem transition:), Bash(acli jira workitem assign:), Bash(acli jira workitem comment create:), Bash(cat .claude/data/mappings.json:*), Read, Glob, Grep
+description: Review a GitHub or Bitbucket Pull Request end to end. Use when the user shares a PR URL or PR number and wants the PR prepared locally for review, analyzed using project rules, optionally commented on in the Git provider, and optionally synchronized to Jira based on the review outcome.
+allowed-tools: Bash(gh auth status:), Bash(gh auth switch:), Bash(gh pr view:), Bash(gh pr diff:), Bash(gh pr comment:), Bash(gh pr review:), Bash(.claude/scripts/bitbucket-api.sh:*), Bash(git remote get-url:*), Bash(git fetch:), Bash(git checkout:), Bash(git pull:), Bash(git stash:), Bash(ddev describe:), Bash(ddev start:), Bash(composer install:), Bash(drush cim:), Bash(drush updb:), Bash(drush cr:), Bash(drush uli:), Bash(phpcs *:), Bash(open *:), Bash(acli jira auth status:), Bash(acli jira workitem view:), Bash(acli jira workitem transition:), Bash(acli jira workitem assign:), Bash(acli jira workitem comment create:), Bash(cat .claude/data/mappings.json:*), Read, Glob, Grep
 ---
 
 # Review PR
 
-Prepare a GitHub Pull Request locally, analyze it using project rules, optionally post a GitHub review comment, and optionally synchronize the related Jira ticket.
+Prepare a GitHub or Bitbucket Cloud Pull Request locally, analyze it using project rules, optionally post a review comment on the provider, and optionally synchronize the related Jira ticket.
 
 ## Purpose
 
@@ -14,18 +14,18 @@ Use this command when the user provides a PR URL or number and wants to:
 - prepare PR locally
 - review code using project standards
 - generate a review summary
-- optionally post a GitHub comment
+- optionally post a comment on the PR
 - optionally update Jira based on review outcome
 
 ## Input
 
-- GitHub PR URL or number  
+- PR URL or number (GitHub or Bitbucket)
   If missing → ask for it.
 
 ## Assumptions
 
 - Inside correct repo
-- Uses GitHub (`gh`)
+- Git provider (GitHub via `gh`; Bitbucket via `.claude/scripts/bitbucket-api.sh`) is detected from `git remote get-url origin`; read `.claude/data/git-providers.md` first and use its operation table. Never print tokens.
 - Uses DDEV + Drupal
 - Uses Jira via `acli`
 - Mappings at `.claude/data/mappings.json`
@@ -34,14 +34,14 @@ Use this command when the user provides a PR URL or number and wants to:
 
 ## Workflow
 
-### 1. Validate GitHub access
+### 1. Validate Git provider access
 
-Run:
+Run the **Check access** operation. On GitHub:
 ```bash
 gh auth status
 ```
 
-If fails:
+If fails (GitHub):
 ```bash
 gh auth switch --user <account>
 ```
@@ -50,7 +50,7 @@ gh auth switch --user <account>
 
 ### 2. Resolve PR details
 
-Run:
+Run the **View PR** and **Changed files** operations. On GitHub:
 ```bash
 gh pr view <number-or-url> --json headRefName,title,files,author,body
 ```
@@ -206,7 +206,7 @@ Grouped:
 
 ---
 
-# Build GitHub Comment
+# Build PR Comment
 
 ## 🔍 PR Review Summary
 
@@ -232,12 +232,12 @@ Grouped:
 
 ## Confirm posting + Jira outcome (single ask)
 
-After building the review, display the draft GitHub comment text to the user:
+After building the review, display the draft PR comment text to the user:
 
-> Here is the GitHub comment I'll post — feel free to edit it before confirming:
+> Here is the PR comment I'll post — feel free to edit it before confirming:
 >
 > ---
-> [draft GitHub comment]
+> [draft PR comment]
 > ---
 >
 > What would you like to do?
@@ -249,24 +249,24 @@ After building the review, display the draft GitHub comment text to the user:
 > 6. Post + final approval in Jira — with review summary
 > 7. Post + request changes in Jira
 > 8. Skip everything
-> 9. Post my own comment on GitHub PR
-> 10. Approve PR on GitHub + add my own comment
+> 9. Post my own comment on PR
+> 10. Approve PR on the Git provider + add my own comment
 
 If user picks option 2 → ask: "What should the comment say?" then use their version.
-If user picks option 9 → ask: "What would you like your comment to say?" then post it as a plain GitHub comment.
-If user picks option 10 → ask: "What would you like your comment to say?" then post a formal GitHub review approval with that message using `gh pr review --approve --body "<message>"`.
+If user picks option 9 → ask: "What would you like your comment to say?" then post it as a plain PR comment.
+If user picks option 10 → ask: "What would you like your comment to say?" then post a formal approval with that message (GitHub: `gh pr review --approve --body "<message>"`; Bitbucket: **Comment** then **Approve** operations).
 
 Map the answer:
-- Option 1 → post GitHub comment as-is, skip Jira
-- Option 2 → post edited GitHub comment, skip Jira
-- Option 3 → post GitHub comment, run Jira partial approval flow (quick)
-- Option 4 → post GitHub comment, run Jira partial approval flow (with summary)
-- Option 5 → post GitHub comment, run Jira final approval flow (quick)
-- Option 6 → post GitHub comment, run Jira final approval flow (with summary)
-- Option 7 → post GitHub comment, run Jira changes-requested flow
+- Option 1 → post PR comment as-is, skip Jira
+- Option 2 → post edited PR comment, skip Jira
+- Option 3 → post PR comment, run Jira partial approval flow (quick)
+- Option 4 → post PR comment, run Jira partial approval flow (with summary)
+- Option 5 → post PR comment, run Jira final approval flow (quick)
+- Option 6 → post PR comment, run Jira final approval flow (with summary)
+- Option 7 → post PR comment, run Jira changes-requested flow
 - Option 8 → do nothing
-- Option 9 → prompt user for free-form message, post as GitHub comment only, skip Jira
-- Option 10 → prompt user for free-form message, post as formal GitHub review approval (`gh pr review --approve --body "<message>"`), skip Jira
+- Option 9 → prompt user for free-form message, post as PR comment only, skip Jira
+- Option 10 → prompt user for free-form message, post as formal approval (GitHub: `gh pr review --approve --body "<message>"`; Bitbucket: Comment + Approve operations), skip Jira
 
 If no Jira ticket was detected → options 3–7 collapse into option 1 automatically (no Jira steps).
 Options 9 and 10 are always available regardless of Jira ticket detection.
@@ -304,7 +304,7 @@ cat .claude/data/mappings.json
 
 Add a Jira comment only — no status change, no reassignment.
 
-Resolve the PR author's full name from mappings (key = PR author's GitHub username).
+Resolve the PR author's full name from mappings (key = PR author's identifier in `git_to_jira.<provider>`).
 
 **Quick note (option 3):**
 
@@ -406,7 +406,7 @@ Show:
 - files
 - ULI
 - review summary
-- GitHub comment posted or not
+- PR comment posted or not
 - Jira updated or not
 
 ---

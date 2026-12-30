@@ -65,6 +65,8 @@
       "Bash(gh pr diff *)",
       "Bash(gh pr comment *)",
       "Bash(gh pr review *)",
+      "Bash(git remote get-url*)",
+      "Bash(.claude/scripts/bitbucket-api.sh GET *)",
 
       "Bash(ddev describe*)",
       "Bash(ddev describe *||*)",

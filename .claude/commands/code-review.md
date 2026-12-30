@@ -1,7 +1,7 @@
 ---
 name: code-review
 description: Full code review of a branch, PR, or Jira ticket. Accepts a Jira ticket ID (e.g. TICKET-123), branch name, or PR number as optional input. Defaults to current branch. Runs static analysis, PHPCS, PHPStan, and Drupal best-practice checks.
-allowed-tools: Bash(git branch --show-current:), Bash(git diff *:), Bash(git log *:), Bash(git fetch *:), Bash(gh pr view *:), Bash(gh pr diff *:), Bash(ddev describe:), Bash(phpcs *:), Bash(phpstan:), Bash(drush cr:), Agent, Read, Glob, Grep
+allowed-tools: Bash(git branch --show-current:), Bash(git diff *:), Bash(git log *:), Bash(git fetch *:), Bash(gh pr view *:), Bash(gh pr diff *:), Bash(.claude/scripts/bitbucket-api.sh GET *), Bash(git remote get-url:*), Bash(ddev describe:), Bash(phpcs *:), Bash(phpstan:), Bash(drush cr:), Agent, Read, Glob, Grep
 ---
 
 # Code Review
@@ -37,9 +37,11 @@ Use the result as the branch.
 
 ### Jira ticket (e.g. `TICKET-123`)
 
+Detect the provider (see `.claude/data/git-providers.md`). On GitHub:
 ```bash
 gh pr list --search "TICKET-123" --json number,headRefName,title
 ```
+On Bitbucket use the **List open PRs** operation and filter by ticket ID in the title or branch.
 
 If a PR is found → use its branch.
 If no PR → search local/remote branches for the ticket ID:
@@ -52,11 +54,12 @@ Use the first match. If nothing found → tell the user and stop.
 
 ### PR number (e.g. `612`)
 
+Use the **View PR** operation. On GitHub:
 ```bash
 gh pr view 612 --json headRefName,title,files
 ```
 
-Use the `headRefName` as the branch.
+Use the `headRefName` (Bitbucket: source branch name) as the branch.
 
 ### Branch name
 

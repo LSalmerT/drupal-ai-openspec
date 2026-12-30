@@ -15,6 +15,8 @@ Install these tools on the development system before using this toolkit with a D
 | DDEV | Configure and run the local Drupal development environment |
 | Docker | Container runtime used by DDEV |
 | Node.js and npm | Run the OpenSpec CLI and JavaScript-based frontend tooling |
+| GitHub CLI (`gh`) | Optional. PR commands on GitHub repositories |
+| `curl` | Optional. PR commands on Bitbucket (REST API), no extra CLI needed |
 
 Use versions supported by the target Drupal project and the respective tools; this repository does not pin system dependency versions.
 
@@ -92,7 +94,7 @@ Slash commands for common workflows.
 | `/drush-check` | Common Drush checks to verify site health |
 | `/performance-check` | Analyze site performance and caching configuration |
 | `/ready-pr-in-review` | Move a PR from Draft to Ready for Review, assign reviewer |
-| `/review-pr` | Review a GitHub PR end to end |
+| `/review-pr` | Review a GitHub or Bitbucket PR end to end |
 | `/security-audit` | Audit the site for security issues and vulnerabilities |
 
 ### Rules (`/rules`)
@@ -417,19 +419,33 @@ cat .claude/skills/drupal-hooks/SKILL.md .claude/skills/drupal-services/SKILL.md
 
 To add more skills later, install them with `npx skills add https://github.com/LSalmerT/drupal-ai-openspec --skill SKILL_NAME`. Codex picks them up through the symlink; for Cursor and Copilot, repeat the commands above.
 
-### 5. Set up team mappings (GitHub + Jira users)
+### 5. Set up team mappings and Git provider access
 
-If your project uses GitHub PRs and Jira, the PR commands (`/create-pr`, `/review-pr`, `/ready-pr-in-review`) rely on a GitHub username → Jira name/email mapping. Without it, reviewer assignment and Jira sync won't work.
+The PR commands (`/create-pr`, `/review-pr`, `/ready-pr-in-review`, `/code-review`) work with **GitHub** and **Bitbucket Cloud** (Bitbucket Data Center / Server is not supported). The provider is detected automatically from `git remote get-url origin`; the operations for each provider are documented in [`.claude/data/git-providers.md`](.claude/data/git-providers.md).
+
+**Team mappings.** The commands map each Git user to a Jira name/email for reviewer assignment and Jira sync. Without it, those steps won't work.
 
 ```bash
 cp .claude/data/mappings.example.json .claude/data/mappings.json
 ```
 
-Edit `mappings.json` and add your team's entries.
+Edit `mappings.json` and keep only the section for your provider under `git_to_jira`. The key is the GitHub username, or the Bitbucket Cloud `account_id`.
+
+**Provider access.**
+
+- **GitHub:** authenticate the GitHub CLI with `gh auth login`.
+- **Bitbucket:** no CLI is required; [`.claude/scripts/bitbucket-api.sh`](.claude/scripts/bitbucket-api.sh) calls the REST API with `curl`. Export these variables in your shell (never commit them):
+
+| Variable | Used for |
+|---|---|
+| `BITBUCKET_API_TOKEN` | Required. Bitbucket Cloud API token or access token |
+| `BITBUCKET_EMAIL` | Atlassian account email (Basic auth). Omit when using a Bearer access token |
+
+Bitbucket has no PR labels, so label steps are skipped there. Read-only API calls run without prompting; any write (create, comment, approve, update) asks for confirmation.
 
 ### 6. Adjust `settings.json`
 
-Review `.claude/settings.json` and update the `permissions` block to match your toolchain. The defaults assume DDEV + GitHub CLI.
+Review `.claude/settings.json` and update the `permissions` block to match your toolchain. The defaults assume DDEV + GitHub CLI; Bitbucket access goes through `.claude/scripts/bitbucket-api.sh` (read-only `GET` allowed, writes prompt).
 
 ### 7. Adjust workflow rules
 

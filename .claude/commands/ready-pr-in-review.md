@@ -1,23 +1,29 @@
 ---
 name: ready-pr-in-review
-description: Move a PR from Draft to Ready for Review, assign a reviewer, add labels, and sync the related Jira ticket to In Review with the correct assignee.
-allowed-tools: Bash(gh pr list:), Bash(gh pr view:), Bash(gh pr ready:), Bash(gh pr edit:), Bash(gh label list:), Bash(gh label create:), Bash(acli jira auth status:), Bash(acli jira workitem view:), Bash(acli jira workitem transition:), Bash(acli jira workitem assign:), Bash(acli jira workitem comment create:), Bash(git remote -v:), Bash(cat .claude/data/mappings.json:), Read, Grep
+description: Move a PR (GitHub or Bitbucket) from Draft to Ready for Review, assign a reviewer, add labels where supported, and sync the related Jira ticket to In Review with the correct assignee.
+allowed-tools: Bash(gh pr list:), Bash(gh pr view:), Bash(gh pr ready:), Bash(gh pr edit:), Bash(gh label list:), Bash(gh label create:), Bash(.claude/scripts/bitbucket-api.sh:*), Bash(acli jira auth status:), Bash(acli jira workitem view:), Bash(acli jira workitem transition:), Bash(acli jira workitem assign:), Bash(acli jira workitem comment create:), Bash(git remote -v:), Bash(git remote get-url:*), Bash(cat .claude/data/mappings.json:), Read, Grep
 ---
 
 # Put PR in Review
 
-Prepares a Pull Request for technical review and synchronizes the related Jira ticket.
+Prepares a Pull Request for technical review and synchronizes the related Jira ticket. Works with GitHub and Bitbucket Cloud.
+
+## Git provider
+
+Read `.claude/data/git-providers.md` first. Detect the provider from `git remote get-url origin` and use the matching command for each operation. The `gh` examples below are the GitHub variants; for Bitbucket use the equivalent operation (List open PRs, View PR, Mark ready, Add reviewer) from that file. Never print tokens.
 
 ## Input
 
 - PR URL or PR number
-  If not provided → run `gh pr list --json number,title,isDraft,headRefName` and ask.
+  If not provided → run the **List open PRs** operation (GitHub: `gh pr list --json number,title,isDraft,headRefName`) and ask.
 
 ---
 
 ## Workflow
 
 ### 1. Identify and display the PR
+
+Run the **View PR** operation. On GitHub:
 
 ```bash
 gh pr view <number-or-url> --json number,title,isDraft,headRefName,body,url,author
@@ -39,8 +45,8 @@ First, load the mappings:
 cat .claude/data/mappings.json
 ```
 
-Build a numbered list from `github_to_jira` entries, excluding the PR author.
-Format each entry as: `<N>. <name> (@<github-username>)`
+Build a numbered list from the `git_to_jira.<provider>` entries (provider key: `github` or `bitbucket-cloud`), excluding the PR author.
+Format each entry as: `<N>. <name> (<identifier>)`
 
 Ask once:
 
@@ -48,18 +54,18 @@ Ask once:
 >
 > Who is the code reviewer?
 > [numbered list from mappings, author excluded]
-> (or type a different GitHub username)
+> (or type a different username)
 >
-> Any labels to add? (leave blank to skip — common: `backend`, `frontend`, `bug`, `enhancement`, `drupal`)
+> Any labels to add? (leave blank to skip — common: `backend`, `frontend`, `bug`, `enhancement`, `drupal`). Not available on Bitbucket — omit this question there.
 
-If reviewer picks a number → resolve to that GitHub username automatically.
+If reviewer picks a number → resolve to that identifier automatically.
 If labels are left blank → skip label steps entirely, do not ask again.
 
 ---
 
 ### 3. Move PR to Ready for Review
 
-If PR is Draft:
+If PR is Draft, run the **Mark ready for review** operation. On GitHub:
 
 ```bash
 gh pr ready <number-or-url>
@@ -69,15 +75,21 @@ If already ready → skip silently.
 
 ---
 
-### 4. Assign reviewer in GitHub
+### 4. Assign reviewer
+
+Run the **Add reviewer** operation. On GitHub:
 
 ```bash
 gh pr edit <number-or-url> --add-reviewer "<github-username>"
 ```
 
+On Bitbucket, steps 3 and 4 are a single update that replaces the reviewer list: reuse the reviewers read in step 1 and add the new one.
+
 ---
 
-### 5. Add labels (only if provided in step 2)
+### 5. Add labels (only if provided in step 2, GitHub only)
+
+On Bitbucket skip this step and report "labels skipped (not supported on Bitbucket)".
 
 Check existing labels:
 
@@ -139,7 +151,7 @@ cat .claude/data/mappings.json
 ```
 
 Resolution priority:
-1. Reviewer GitHub username found in mappings → use mapped `email` directly
+1. Reviewer identifier found in `git_to_jira.<provider>` → use mapped `email` directly
 2. Not found → fall back to Jira user lookup
 3. No confident match → ask the user before assigning
 
@@ -153,7 +165,7 @@ Always use email from mappings — never display names, account-id, or assignee-
 
 ### 10. Add Jira comment with full PR content
 
-Fetch the full PR details:
+Fetch the full PR details with the **View PR** operation. On GitHub:
 
 ```bash
 gh pr view <number-or-url> --json title,body,url,author,headRefName
@@ -162,7 +174,7 @@ gh pr view <number-or-url> --json title,body,url,author,headRefName
 Build the Jira comment by combining:
 - PR title
 - PR URL
-- Author (GitHub username → full name from mappings if available)
+- Author (provider identifier → full name from mappings if available)
 - Reviewer (full name from mappings if available)
 - The **full PR body** as-is (preserve all sections, headings, code blocks)
 
@@ -175,7 +187,7 @@ Comment body template:
 ```text
 This ticket is ready for code review.
 
-PR: <github-pr-url>
+PR: <pr-url>
 Author: <full-name>
 Reviewer: <reviewer-full-name>
 
@@ -184,7 +196,7 @@ Reviewer: <reviewer-full-name>
 <full PR body copied verbatim>
 ```
 
-This gives the reviewer everything in Jira without needing to open GitHub.
+This gives the reviewer everything in Jira without needing to open the Git provider.
 
 ---
 
@@ -196,8 +208,8 @@ Display:
 |--------|--------|
 | PR | #<number> — <title> |
 | Draft → Ready | ✓ / already ready |
-| Reviewer assigned | <github-username> |
-| Labels added | <labels> / skipped |
+| Reviewer assigned | <reviewer identifier> |
+| Labels added | <labels> / skipped (none requested, or not supported on Bitbucket) |
 | Jira ticket | <ticket> |
 | Jira status | In Review / skipped (reason) |
 | Jira assignee | <name> / skipped (reason) |
@@ -212,9 +224,11 @@ List any remaining manual steps if Jira was skipped.
 - Do not modify a PR without clearly identifying it
 - If URL provided, do not ask for PR number
 - Only create labels if the user confirmed them in step 2
-- Always use `.claude/data/mappings.json` for GitHub → Jira email resolution
+- Always use `.claude/data/mappings.json` (`git_to_jira.<provider>`) for provider → Jira email resolution
 - Never use display names, account-id, or assignee-id for Jira assignment
-- Jira auth failure → skip Jira silently, never block the GitHub flow
+- Jira auth failure → skip Jira silently, never block the Git provider flow
+- On Bitbucket, an update replaces the reviewer list: always resend the existing reviewers
+- Never echo `BITBUCKET_API_TOKEN`
 - Never run `acli jira auth login` automatically — it is interactive
 - CLI status name is `In Review`, not the UI label "Ready for Code Review"
 - `acli jira workitem view` uses a positional argument (no `--key`)
