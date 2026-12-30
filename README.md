@@ -433,7 +433,14 @@ Review `.claude/settings.json` and update the `permissions` block to match your 
 
 ### 7. Adjust workflow rules
 
-Edit `.claude/rules/workflow.md` to match your branch naming, commit format, and PR conventions.
+Edit `.claude/rules/workflow.md` to match your branch naming, commit format, and PR conventions. Replace `PRJ` with your Jira project key. By default it defines:
+
+| Area | Default behavior |
+|---|---|
+| Base branch | `develop`; feature branches are cut from and merged back into it. `main` is the release branch and is not a PR target unless instructed |
+| Branch names | `PRJ-XXX-short-description`: Jira ticket prefix, lowercase, hyphens only |
+| Commit messages | [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/): `<type>[scope][!]: <description>` in imperative mood, with the Jira ticket in a `Refs: PRJ-XXX` footer and breaking changes marked with `!` or `BREAKING CHANGE:` |
+| Pull requests | Title `PRJ-XXX: Description`, targeting `develop`, with the Jira ticket linked in the body; `/ready-pr-in-review` moves it through review |
 
 ---
 
