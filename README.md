@@ -115,7 +115,7 @@ Always-loaded context files that shape AI behavior in this project.
 
 OpenSpec provides the spec-driven development workflow for project changes. Keep enduring product and technical requirements in `openspec/specs/`; create proposed changes in `openspec/changes/`, refine their specifications and tasks, implement the approved change, then archive it when complete.
 
-The repository is initialized with the `spec-driven` schema. Update `openspec/config.yaml` with context and artifact rules that are specific to each Drupal project.
+The `openspec/` directory in this repository is only an example of an initialized project; in your project, create it with `openspec init` (see [Adopt in a New or Existing Drupal Project](#adopt-in-a-new-or-existing-drupal-project)).
 
 ### Hooks (`/hooks`)
 
@@ -132,9 +132,9 @@ Shell scripts triggered automatically by AI tool events (Claude Code hooks).
 
 These steps apply both to new Drupal projects and to projects that already exist.
 
-### 1. Copy the AI toolkit and OpenSpec setup
+### 1. Copy the AI toolkit
 
-**Existing projects:** before copying, verify that the destination project has none of `.claude/`, `.codex/`, `openspec/`, `CLAUDE.md` or `AGENTS.md`. The copy commands below would overwrite or mix with them. If any exist, stop and merge manually instead of copying.
+**Existing projects:** before copying, verify that the destination project has none of `.claude/`, `.codex/`, `openspec/`, `CLAUDE.md` or `AGENTS.md`. The copy commands below would overwrite or mix with them, and `openspec/` must not exist so that `openspec init` starts clean. If any exist, stop and merge manually instead of copying.
 
 ```bash
 cd /path/to/your-project
@@ -146,8 +146,9 @@ The command above must print nothing. Then copy the toolkit:
 ```bash
 cp -r /path/to/this-repo/.claude /path/to/your-project/.claude
 cp -r /path/to/this-repo/.codex /path/to/your-project/.codex
-cp -r /path/to/this-repo/openspec /path/to/your-project/openspec
 ```
+
+The `openspec/` directory is not copied: you create it in step 3 with `openspec init`.
 
 Also copy both templates to the project root. They are the input for the next step and are not the final files:
 
@@ -199,9 +200,191 @@ from the project root.
 
 The templates are only inputs: they must not remain in the project after `CLAUDE.md` and `AGENTS.md` are created.
 
-### 3. Configure OpenSpec for the project
+### 3. Initialize and configure OpenSpec
 
-Edit `openspec/config.yaml` to add context and rules that agents should follow when creating proposals, specifications, and tasks. Put the project's lasting requirements in `openspec/specs/`; use change folders under `openspec/changes/` to propose and deliver updates.
+#### 3.1 Initialize OpenSpec (new and existing projects)
+
+Run this from the project root and follow the prompts to choose the AI tools you use:
+
+```bash
+openspec init
+```
+
+Then edit `openspec/config.yaml` to add context and rules that agents should follow when creating proposals, specifications, and tasks.
+
+**New projects:** you are done with this step. Specifications will grow through changes as you build the project.
+
+**Existing projects:** continue with the steps below to document the current behavior before planning new functionality.
+
+#### 3.2 Document an existing project (existing projects only)
+
+Open the project root as the workspace in an AI coding assistant that can inspect the repository, using its **Agent** mode or an equivalent mode that can read and create files when explicitly asked.
+
+Run the steps in order: review the temporary context before deriving capabilities, approve the capability structure before generating specs, and remove the temporary context only after reviewing and validating the specs. Before starting, make sure no `CONTEXT.md` exists in the project root.
+
+##### 3.2.1 Create a temporary implementation context
+
+Ask the assistant to inspect the project and write a factual implementation analysis to `CONTEXT.md` at the project root. This temporary file helps organize the analysis; it is not an OpenSpec specification and must not be committed.
+
+```text
+Analyze the existing Drupal implementation in this workspace
+and create a temporary CONTEXT.md at the OpenSpec project root.
+
+Inspect first-party code, project-owned configuration, assets, tests, and
+relevant documentation. Read the project-root README.md. Exclude Drupal core,
+third-party code, vendor dependencies, generated code, and unrelated project
+areas from the analysis. Describe relevant integrations with dependencies
+without treating their internal implementation as project-owned behavior.
+
+The context document must:
+- Describe the project or component scope, boundaries, directory structure,
+  and major Drupal components.
+- Trace implemented behavior and important execution flows from entry points
+  to their effects. Cite source paths relative to the workspace root and the
+  relevant classes, functions, hooks, plugins, routes, themes, or services.
+- Identify integrations, dependencies, configuration, data and entity usage,
+  permissions and access checks, validation, error handling, side effects,
+  caching, translations, and user-facing behavior where present.
+- For themes, include relevant templates, libraries, assets, and rendering
+  behavior. For complete sites, include interactions between project-owned
+  custom components where they can be verified from the repository.
+- Summarize existing tests and the behavior they cover; do not treat missing
+  tests as proof that behavior does not exist.
+- Clearly distinguish behavior confirmed by code from documentation claims,
+  assumptions, and questions that cannot be resolved from the repository.
+- Treat source code as authoritative and README files as supporting context.
+- Be comprehensive but concise: describe behavior rather than copying source
+  code. Do not include secrets or sensitive values.
+- Be written in English.
+
+Do not propose improvements or refactoring. Do not modify application code or
+anything under openspec/. Create or modify only CONTEXT.md at the OpenSpec
+project root. If that file already exists, stop and ask before replacing or
+reusing it.
+
+After writing the context, report its path, the areas inspected, and any
+unverified behavior or limitations.
+```
+
+Review `CONTEXT.md` against the cited source. Correct factual errors and make sure important uncertainties remain clearly marked before continuing.
+
+##### 3.2.2 Analyze and approve the capability structure
+
+Using the reviewed context as an index, ask the assistant to identify the existing capabilities. It must still check the source code and must not create or modify files during this step:
+
+```text
+Analyze the existing Drupal implementation in this workspace.
+Use the project-root CONTEXT.md as an analysis aid and relevant README.md files
+as supporting documentation. Verify findings against the actual source code.
+
+Identify current functional capabilities and group them into cohesive domains
+suitable for separate OpenSpec specifications.
+
+Requirements:
+- Treat project-owned source code as the source of truth. Do not treat Drupal
+  core, third-party modules, vendor dependencies, or generated code as
+  project-owned behavior.
+- Distinguish confirmed behavior from assumptions or behavior that cannot be
+  verified.
+- Identify relevant business rules, routes, permissions and access checks,
+  input validation, configuration, translations, error conditions, and
+  component interactions where applicable.
+- For themes, include relevant template rendering, libraries, assets, and
+  front-end behavior. For complete sites, include cross-component behavior
+  only when supported by repository evidence.
+- For each proposed capability, cite paths relative to the workspace root and
+  relevant functions, classes, hooks, plugins, templates, or other symbols.
+- Group related behavior into the smallest practical set of cohesive
+  specifications; avoid duplicate or overly broad capabilities.
+- Do not propose improvements, refactoring, or behavior that is not implemented.
+- Do not create, edit, or delete any files.
+
+Return a proposed directory structure with one
+openspec/specs/<capability>/spec.md per capability. For each, explain its scope,
+source evidence, and any unresolved questions. The openspec/ directory is at the
+OpenSpec project root.
+
+Wait for my approval before creating or modifying any files.
+```
+
+Review the proposed capability boundaries and directory names. Correct omissions or overlaps, resolve important questions, and explicitly approve the structure before continuing. The context file helps locate evidence but does not replace verification against the implementation.
+
+##### 3.2.3 Create the approved specifications
+
+Only after approving the structure, ask the assistant to create the initial specification files directly under `openspec/specs/`:
+
+```text
+Using the approved capability structure from the previous step, create the
+initial OpenSpec specification files under openspec/specs/. Create one spec.md
+file for each approved capability, using its approved directory path.
+
+Requirements:
+- Use the project-root CONTEXT.md as an analysis aid, but re-read and cite the
+  relevant source code before documenting each capability.
+- Document only behavior currently implemented in this project. Treat
+  project-owned source code as authoritative and relevant README.md files as
+  supporting context.
+- Follow the OpenSpec spec.md format: use a Requirements section, named
+  Requirement headings, and named Scenario headings.
+- Write requirements as testable statements using SHALL. Write scenarios with
+  explicit GIVEN, WHEN, and THEN conditions.
+- Cover relevant permissions and access checks, validation rules, configuration,
+  translations, error conditions, and component interactions only when
+  confirmed by the implementation.
+- Do not invent behavior or silently turn assumptions into requirements. List
+  anything that cannot be verified in your final report instead.
+- Create spec files only under openspec/specs/. Do not modify application code,
+  OpenSpec configuration, change artifacts, or other files.
+- Write all specification content in English.
+
+This is a documentation-only task. Preserve the project's existing behavior.
+Before finishing, report the files created, any behavior that could
+not be confirmed, and confirm that no files outside openspec/specs/ were changed.
+```
+
+Creating these initial specs directly is appropriate because they record verified existing behavior; they do not propose a functional change.
+
+##### 3.2.4 Review, validate and fix the specifications
+
+Validation checks the structure and format of the specifications; it does not guarantee that they reflect the real behavior of the code. Run it, then add an AI review against the implementation:
+
+```bash
+openspec validate --specs --strict
+git status --short
+git diff -- openspec/specs
+```
+
+`git diff` shows changes to tracked files but not new untracked specs, so also inspect the generated files directly.
+
+```text
+Review every specification under openspec/specs/ against the actual Drupal
+implementation.
+
+Identify:
+- Requirements that are not supported by the code.
+- Existing behavior missing from the specifications.
+- Incorrect assumptions about Drupal permissions.
+- Incorrect validation or error-handling scenarios.
+- Contradictions between specifications.
+
+Do not modify any files.
+Return a review report grouped by severity.
+```
+
+Use the assistant to resolve the reported points, then run `openspec validate --specs --strict` again before continuing.
+
+##### 3.2.5 Remove the temporary context file
+
+After the specifications are reviewed and pass validation, remove `CONTEXT.md` from the project root, if and only if it was created in this workflow. The reviewed `openspec/specs/` content is the durable record of existing behavior.
+
+```text
+Remove the project-root CONTEXT.md only if it was created as the temporary
+context file in this workflow. Do not remove or modify any other file.
+Confirm that the temporary file is gone and the OpenSpec specification files
+remain unchanged.
+```
+
+You do not need to specify the entire application before using OpenSpec. Adopt it capability by capability, then use a separate OpenSpec change for each new feature, significant fix, or architectural update.
 
 ### 4. Make the skills available to your AI tool
 
