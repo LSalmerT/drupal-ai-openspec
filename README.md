@@ -436,19 +436,6 @@ Edit `.claude/rules/workflow.md` to match your branch naming, commit format, and
 
 ---
 
-## Project-Specific Files (gitignored)
-
-These files are gitignored because they contain project-specific or sensitive data. Create them from the provided examples:
-
-| Gitignored file | Create from |
-|---|---|
-| `CLAUDE.md` | `CLAUDE.example.md` |
-| `AGENTS.md` | `AGENTS.example.md` |
-| `.claude/data/mappings.json` | `.claude/data/mappings.example.json` |
-| `.claude/settings.local.json` | `.claude/settings.local.example.json` |
-
----
-
 ## Upstream Project
 
 This repository is a fork and adaptation of [drupal-ai](https://github.com/edutrul/drupal-ai), created by [Eduardo Telaya](https://eduardotelaya.com) ([LinkedIn](https://www.linkedin.com/in/edutrul/)). The upstream copyright and MIT license notice are preserved in [`LICENSE`](LICENSE).
@@ -459,4 +446,4 @@ This repository is a fork and adaptation of [drupal-ai](https://github.com/edutr
 
 Drupal AI + OpenSpec is a reusable AI configuration and OpenSpec starter for adapting across Drupal projects; it is not a Drupal application.
 
-The `.claude/`, `.codex/`, and `openspec/` directories are intended to be adapted for each project's Drupal codebase. Codex users can symlink `.claude/skills` into `.codex/skills` — see [`.codex/README.md`](.codex/README.md).
+The `.claude/`, `.codex/`, and `openspec/` directories are intended to be adapted for each project's Drupal codebase.
