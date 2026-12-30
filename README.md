@@ -110,7 +110,7 @@ Always-loaded context files that shape AI behavior in this project.
 | `testing.md` | DTT ExistingSite only, location, structure, what to test |
 | `tooling.md` | All commands run inside DDEV |
 | `translations.md` | POT catalog and `info.yml` translation settings per custom module/theme |
-| `workflow.md` | Branch naming, commit message format, PR target branch |
+| `workflow.md` | Branch naming, Conventional Commits message format, PR target branch |
 
 ### OpenSpec (`/openspec`)
 

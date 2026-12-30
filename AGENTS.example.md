@@ -76,3 +76,10 @@ PHP: Drupal + DrupalPractice PHPCS on `docroot/modules/custom/`, `docroot/themes
 - POT covers all own translatable strings (PHP, JS, Twig, YAML), keeping contexts, plurals, placeholders, and references
 - Update the POT in the same change that adds, changes, or removes strings; no core/contrib strings, no stale entries
 - In each `<machine_name>.info.yml` set `'interface translation project': <machine_name>` and `'interface translation server pattern': modules/custom/<machine_name>/translations/<machine_name>-%language.po` (`themes/custom/...` for themes)
+
+## Git Workflow
+
+- Branches: `PRJ-XXX-short-description` (lowercase, hyphens), cut from and merged into `develop`
+- Commits follow [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/): `<type>[scope][!]: <description>` (imperative, no trailing period), with the Jira ticket in a `Refs: PRJ-XXX` footer
+- Types: `feat`, `fix`, `build`, `chore`, `ci`, `docs`, `style`, `refactor`, `perf`, `test`; mark breaking changes with `!` and/or a `BREAKING CHANGE:` footer
+- PR title: `PRJ-XXX: Description`, targeting `develop`
