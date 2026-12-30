@@ -19,6 +19,9 @@ Use when working with:
 | **Process** | Transform data between source and destination |
 | **Destination** | Where data lands (`entity:node`, `entity:user`, etc.) |
 
+For custom migration plugins, use annotations for Drupal 10 and Drupal 11.0-11.1.
+Drupal 11.2+ supports PHP attributes for core migration plugins.
+
 | Process Plugin | Use for |
 |---|---|
 | `default_value` | Hardcode a value |

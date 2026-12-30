@@ -33,7 +33,10 @@ Ask the developer for:
    - Must be lowercase, underscores only, start with letter
 2. **Module human name** (e.g., "My Module")
 3. **Module description** (one sentence)
-4. **What the module needs:**
+4. **Target Drupal core version or version constraint**
+   - Inspect `composer.json` and existing project configuration first
+   - Ask if the target version is not clear
+5. **What the module needs:**
    - [ ] Custom service?
    - [ ] Custom block plugin?
    - [ ] Custom form (config or regular)?
@@ -51,9 +54,13 @@ Ask the developer for:
 name: 'Module Name'
 type: module
 description: 'Module description.'
-core_version_requirement: ^10 || ^11
+core_version_requirement: ^10.2 || ^11
 package: Custom
 ```
+
+This default requirement matches the PHP attribute-based plugin example below.
+If the module must support Drupal 10.1, use annotation-based plugin
+definitions instead and set the version requirement to match that support.
 
 **my_module.module**
 ```php
@@ -106,6 +113,9 @@ final class ExampleService {
 ```
 
 ### If Block Plugin Needed
+
+Use this attribute-based example for Drupal 10.2+ and Drupal 11. For Drupal
+10.1, use the legacy `@Block` annotation instead.
 
 **src/Plugin/Block/ExampleBlock.php**
 ```php
@@ -365,4 +375,4 @@ tests/src/ExistingSite/
 - All classes use **dependency injection** (no `\Drupal::service()`)
 - Test structure created from the start
 - Use PHP 8.2+ features (constructor promotion, typed properties)
-- Use PHP attributes for plugins (Drupal 11 style)
+- Use PHP attributes for plugins on Drupal 10.2+ and Drupal 11; use annotations if the module supports Drupal 10.1

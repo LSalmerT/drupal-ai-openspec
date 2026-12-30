@@ -1,6 +1,10 @@
 # Drupal AI + OpenSpec
 
-A reusable AI development toolkit for Drupal 11 projects, combining the Drupal skills and workflows from [drupal-ai](https://github.com/edutrul/drupal-ai) with [OpenSpec](https://github.com/Fission-AI/OpenSpec) for spec-driven development (SDD). Compatible with Claude Code, OpenAI Codex, Cursor, and GitHub Copilot.
+A reusable AI development toolkit for Drupal 10.1+ and Drupal 11 projects, combining the Drupal skills and workflows from [drupal-ai](https://github.com/edutrul/drupal-ai) with [OpenSpec](https://github.com/Fission-AI/OpenSpec) for spec-driven development (SDD). Compatible with Claude Code, OpenAI Codex, Cursor, and GitHub Copilot.
+
+Some Drupal APIs and patterns vary by core version. Check the project's Drupal
+core version and follow version-specific guidance in the skills before applying
+an example.
 
 This repository is an organization-level starting point to customize and adapt for future Drupal projects. The AI configuration lives alongside OpenSpec's specifications and change artifacts, so teams can plan and implement project changes from agreed specifications.
 
@@ -61,7 +65,7 @@ Invoke-on-demand reference knowledge loaded only when the task requires it, keep
 | `drupal-form-alter` | `hook_form_alter`, OOP hooks, hiding fields, adding handlers |
 | `drupal-form-api` | `FormBase`/`ConfigFormBase`, elements, validate/submit, DI |
 | `drupal-form-validation` | `validateForm()`, inline errors, conditional validation |
-| `drupal-hooks` | Drupal 11 OOP and procedural hooks |
+| `drupal-hooks` | Drupal 10.1+ and Drupal 11 OOP hooks; registration varies by core version |
 | `drupal-javascript` | Behaviors, `libraries.yml`, `drupalSettings`, AJAX commands |
 | `drupal-kernel` | `KernelTestBase` tests for services, DB, hooks, entities |
 | `drupal-menus` | `links.menu.yml`, `links.task.yml`, programmatic manipulation |
@@ -186,8 +190,13 @@ Both files are always created: `CLAUDE.md` for Claude Code and `AGENTS.md` for C
 Read `CLAUDE.example.md` and `AGENTS.example.md`, then help me create my own
 `CLAUDE.md` and `AGENTS.md` for a new Drupal project, each based on its own template.
 Ask me one section at a time about: DDEV project name, module prefix, theme name,
-custom modules, hosting platform, base branch, and CI/CD setup.
-Use my answers for both files and keep them consistent.
+custom modules, hosting platform, base branch, and CI/CD setup. Also ask me to
+choose Drupal 10.1+ or Drupal 11. After I choose, consult the official Drupal system
+requirements and ask me to choose compatible PHP and MySQL versions; present
+only versions supported by that Drupal major version.
+Use my answers for both files and keep them consistent. Include the selected
+Drupal, PHP, and MySQL versions in both files, and ensure their Drupal guidance
+matches the selected Drupal version.
 Once I confirm both files, delete `CLAUDE.example.md` and `AGENTS.example.md`
 from the project root.
 ```
@@ -200,7 +209,8 @@ project to create my own `CLAUDE.md` and `AGENTS.md`, each based on its own temp
 
 First, extract as much information as possible from the repository itself, without
 asking me. Inspect, for example: `composer.json` and `composer.lock` (Drupal core and
-contrib versions), `.ddev/config.yaml` (project name, PHP, database, docroot),
+contrib versions and PHP constraints), `.ddev/config.yaml` (project name, PHP,
+database, docroot),
 `docroot/modules/custom` and `docroot/themes/custom` (module prefix, custom modules,
 theme name and tooling), `config/` (config sync and splits), `phpcs.xml` and
 `phpstan.neon` (coding standards), CI/CD files such as `.github/workflows` (pipelines
@@ -208,8 +218,14 @@ and hosting platform), `git log` and branches (base branch, branch naming, commi
 message format), and existing tests.
 
 Then show me what you found and mark each value as confirmed from a file or inferred.
-For anything you could not find or are unsure about, ask me one question at a time.
-Use the same findings for both files and keep them consistent.
+Ask me to confirm or choose Drupal 10.1+ or Drupal 11, even if you found a version in the
+repository. After I choose, consult the official Drupal system requirements and ask
+me to confirm or choose compatible PHP and MySQL versions. If the repository's
+configured versions are incompatible, explain that and ask me to choose supported
+versions; do not silently change the configuration. For anything else you could not
+find or are unsure about, ask me one question at a time.
+Use the confirmed Drupal, PHP, and MySQL versions in both files, keep them
+consistent, and ensure their Drupal guidance matches the selected Drupal version.
 Do not invent values. Only write the files once I confirm.
 Once I confirm both files, delete `CLAUDE.example.md` and `AGENTS.example.md`
 from the project root.

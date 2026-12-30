@@ -73,6 +73,10 @@ $build = $menu_tree->build($tree);
 
 ## Altering Menu Links
 
+OOP hook attributes require Drupal 10.1+. Register this class in
+`my_module.services.yml` on Drupal 10.1+ and Drupal 11.0; Drupal 11.1+
+auto-discovers classes in `src/Hook/`.
+
 ```php
 #[Hook('menu_links_discovered_alter')]
 public function menuLinksDiscoveredAlter(array &$links): void {

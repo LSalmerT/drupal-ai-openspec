@@ -1,7 +1,9 @@
-# MY_PROJECT Drupal 11
+# MY_PROJECT Drupal [10.1+ or 11]
 
-Drupal 11 / PHP 8.3 / MySQL 8.0 / DDEV (`my-project`)
+Drupal <selected version> / PHP <compatible version> / MySQL <compatible version> / DDEV (`my-project`)
 All PHP/Drush commands run inside DDEV. Main branch: `develop`.
+Use APIs and patterns compatible with the selected Drupal and PHP versions, and
+database features compatible with the selected MySQL version.
 
 ## Commands
 

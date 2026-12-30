@@ -17,7 +17,7 @@ Use when working with:
 |---|---|
 | Controller / Form | `ContainerInjectionInterface` + `create()` |
 | Plugin (Block, etc.) | `ContainerFactoryPluginInterface` + `create()` |
-| OOP Hook (`src/Hook/`) | Autowire in services.yml |
+| OOP Hook (`src/Hook/`) | Autowire in `services.yml` before Drupal 11.1; auto-discovered in Drupal 11.1+ |
 | Custom service | Constructor injection, registered in `services.yml` |
 
 > Never use `\Drupal::service()` inside a class — always inject via constructor.

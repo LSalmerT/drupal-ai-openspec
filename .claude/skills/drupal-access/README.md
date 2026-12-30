@@ -20,7 +20,7 @@ Use when working with:
 | `_custom_access` in routing.yml | Route definition | Complex conditions |
 | `AccessResult` | Access checker / hook | Programmatic checks |
 | `$entity->access()` | PHP code | Entity-level access |
-| `hook_node_access` | OOP Hook | Per-node access logic |
+| `hook_node_access` | OOP Hook (Drupal 10.1+; register manually before Drupal 11.1) | Per-node access logic |
 
 ## Example Prompts
 

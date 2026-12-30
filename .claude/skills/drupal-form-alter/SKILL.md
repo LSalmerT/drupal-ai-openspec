@@ -6,7 +6,11 @@ description: Drupal form alter patterns — hook_form_alter, hook_form_FORM_ID_a
 
 # Drupal Form Alter
 
-## OOP Hook (Drupal 10.3+ / 11)
+## OOP Hook (Drupal 10.1+ / 11)
+
+The OOP hook API is available from Drupal 10.1. Register this class in
+`my_module.services.yml` on Drupal 10.1+ and Drupal 11.0. Drupal 11.1+ auto-
+discovers OOP hook classes in `src/Hook/`.
 
 ```php
 // src/Hook/MyModuleHooks.php

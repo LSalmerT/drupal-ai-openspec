@@ -19,8 +19,12 @@ and verify that fixes work correctly.
 - **Base class**: `weitzman\DrupalTestTraits\ExistingSiteBase`
 - **Bootstrap**: `vendor/weitzman/drupal-test-traits/src/bootstrap-fast.php`
 - **Naming**: `{Description}Test.php`
-- **Group**: Use PHP 8 attribute `#[Group('custom')]`
+- **Group**: Use the docblock `@group custom` notation for PHPUnit 9 compatibility and consistency with this project's testing rules
 - **Pattern**: Follow existing test files in the same module
+
+Use PHPUnit attributes for groups only when the project's PHPUnit version supports
+them; the template below uses docblock metadata for compatibility with Drupal 10
+test setups.
 
 ## Test Template
 
@@ -29,11 +33,15 @@ and verify that fixes work correctly.
 
 namespace Drupal\Tests\{module}\ExistingSite;
 
-use PHPUnit\Framework\Attributes\Group;
 use weitzman\DrupalTestTraits\ExistingSiteBase;
 
-#[Group('custom')]
-class {Description}Test extends ExistingSiteBase {
+/**
+ * Tests {Description}.
+ *
+ * @group custom
+ * @group existing_site
+ */
+final class {Description}Test extends ExistingSiteBase {
 
   public function testBugReproduction(): void {
     // Setup: create the conditions that trigger the bug

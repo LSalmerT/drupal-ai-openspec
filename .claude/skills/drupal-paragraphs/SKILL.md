@@ -44,6 +44,10 @@ $node->save();
 
 ## Altering Paragraph Forms
 
+OOP hook attributes require Drupal 10.1+. Register this class in
+`my_module.services.yml` on Drupal 10.1+ and Drupal 11.0; Drupal 11.1+
+auto-discovers classes in `src/Hook/`.
+
 ```php
 #[Hook('field_widget_single_element_paragraphs_form_alter')]
 public function fieldWidgetParagraphsFormAlter(array &$element, FormStateInterface $form_state, array $context): void {

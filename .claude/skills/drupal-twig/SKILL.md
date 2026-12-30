@@ -92,6 +92,10 @@ description: Drupal Twig templates — best practices, auto-escaping, translatio
 
 ## Template Suggestions Hook
 
+OOP hook attributes require Drupal 10.1+. Register this class in
+`my_module.services.yml` on Drupal 10.1+ and Drupal 11.0; Drupal 11.1+
+auto-discovers classes in `src/Hook/`.
+
 ```php
 #[Hook('theme_suggestions_node_alter')]
 public function themeSuggestionsNodeAlter(array &$suggestions, array $variables): void {

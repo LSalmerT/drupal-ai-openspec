@@ -11,6 +11,7 @@ description: Drupal Form API — building forms with FormBase/ConfigFormBase, fo
 // src/Form/MyForm.php
 namespace Drupal\my_module\Form;
 
+use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Form\FormBase;
 use Drupal\Core\Form\FormStateInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;

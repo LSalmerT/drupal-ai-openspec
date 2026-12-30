@@ -1,9 +1,9 @@
 ---
 name: drupal-hooks
-description: Drupal 11 OOP and procedural hooks — hook_form_alter, hook_node_presave, hook_theme, #[Hook] attribute, and when to use hooks vs event subscribers.
+description: Drupal 10.1+ and Drupal 11 OOP hooks — hook_form_alter, hook_node_presave, hook_theme, #[Hook] attribute, and when to use hooks vs event subscribers.
 ---
 
-# Drupal Hooks (Drupal 11)
+# Drupal Hooks (Drupal 10.1+ and Drupal 11)
 
 ## OOP Hooks (Preferred)
 
@@ -11,9 +11,15 @@ description: Drupal 11 OOP and procedural hooks — hook_form_alter, hook_node_p
 |---|---|
 | **Location** | `src/Hook/MyModuleHooks.php` |
 | **Namespace** | `Drupal\my_module\Hook` |
+| **Attribute API** | Drupal 10.1+ |
 | **Auto-registered** | Drupal 11.1+ (no services.yml needed) |
+| **Manual registration** | Drupal 10.1 through 11.0: register the class in `my_module.services.yml` |
 | **DI support** | Constructor injection |
 | **Testable** | Yes — instantiate directly, inject mocks |
+
+Drupal 10.1 through 11.0 supports OOP hook implementations, but does not
+auto-discover classes in `src/Hook/`. Register the hook class as a service.
+In Drupal 11.1 and later, classes in `src/Hook/` are auto-registered.
 
 ## Example (Best Practice)
 
@@ -80,24 +86,25 @@ final class MyModuleHooks {
 }
 ```
 
-> **Note:** If a hook is not executed, verify namespace and location. OOP hooks outside `src/Hook/` require manual service registration.
+> **Note:** If a hook is not executed, verify its service registration and namespace. Classes outside `src/Hook/` require manual service registration on every version.
 
 ## services.yml
 
 | Scenario | Required? |
 |---|---|
-| Class in `src/Hook/`, namespace `Drupal\my_module\Hook` | No — auto-registered (Drupal 11.1+) |
-| Class outside `src/Hook/` (e.g. a custom service) | Yes — register manually |
+| Class in `src/Hook/` on Drupal 10.1 through 11.0 | Yes — register manually |
+| Class in `src/Hook/` on Drupal 11.1+ | No — auto-registered |
+| Class outside `src/Hook/` | Yes — register manually |
 
-When registration is needed — autowire resolves constructor dependencies by type hint:
+When registration is needed, autowire resolves constructor dependencies by type hint:
 
 ```php
-namespace Drupal\my_module\Service;
+namespace Drupal\my_module\Hook;
 
 use Drupal\Core\Hook\Attribute\Hook;
 use Drupal\Core\Session\AccountProxyInterface;
 
-final class MyCustomService {
+final class MyModuleHooks {
 
   public function __construct(
     private readonly AccountProxyInterface $currentUser,
@@ -112,14 +119,18 @@ final class MyCustomService {
 ```
 
 ```yaml
+# my_module.services.yml
 services:
-  Drupal\my_module\Service\MyCustomService:
+  Drupal\my_module\Hook\MyModuleHooks:
     autowire: true
 ```
 
 ## Procedural Hooks (.module)
 
-Auto-discovered via `my_module_hook_name()` naming. Still valid; prefer OOP hooks for new code.
+Auto-discovered via `my_module_hook_name()` naming. These remain the legacy
+mechanism for core versions before the OOP hook API was introduced in Drupal 10.1.
+For Drupal 10.1 through 11.0, prefer OOP hook classes registered as services;
+for Drupal 11.1+, prefer auto-discovered OOP hook classes in `src/Hook/`.
 
 ## Hooks vs Event Subscribers
 
@@ -133,6 +144,8 @@ Auto-discovered via `my_module_hook_name()` naming. Still valid; prefer OOP hook
 
 ## RULES (IMPORTANT)
 
-- ALWAYS prefer OOP hooks in `src/Hook/` for new implementations
+- ALWAYS prefer OOP hooks for Drupal 10.1+ and Drupal 11.
+- Register OOP hook classes manually on Drupal 10.1 through 11.0.
+- Rely on automatic discovery in `src/Hook/` only on Drupal 11.1+.
 - NEVER add new hooks in `.module` unless explicitly requested
 - If procedural hook exists, suggest refactoring to OOP

@@ -16,15 +16,15 @@ Use when working with:
 | Pattern | Location | Registration |
 |---|---|---|
 | Procedural | `my_module.module` | Auto |
-| OOP Hook | `src/Hook/` | Auto (Drupal 11.1+) |
+| OOP Hook | `src/Hook/` | Manual service (Drupal 10.1 to 11.0); auto (Drupal 11.1+) |
 | Hook in service | `src/Service/` or anywhere | Manual (`services.yml`) |
 
 ## Example Prompts
 
-- Create a hook_form_alter in Drupal 11 for the custom module
-- Add an OOP node_presave hook in Drupal 11 to set a field value
-- Convert a Drupal procedural hook_form_alter to an OOP hook using #[Hook] of custom module
-- Create an OOP hook_theme in Drupal 11 using #[Hook] to define a custom Twig template
+- Create an OOP hook_form_alter for a Drupal 10.1+ custom module and register it for the target core version
+- Add an OOP node_presave hook in Drupal 10.1+ to set a field value
+- Convert a Drupal procedural hook_form_alter to an OOP hook using #[Hook] in a custom module
+- Create an OOP hook_theme using #[Hook] to define a custom Twig template
 
 ## Source
 

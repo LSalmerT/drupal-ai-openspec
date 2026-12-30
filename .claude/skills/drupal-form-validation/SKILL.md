@@ -92,6 +92,10 @@ if ($form_state->getError($form['my_field'])) { ... }
 
 ## Adding Validation via hook_form_alter
 
+OOP hook attributes require Drupal 10.1+. Register this class in
+`my_module.services.yml` on Drupal 10.1+ and Drupal 11.0; Drupal 11.1+
+auto-discovers classes in `src/Hook/`.
+
 ```php
 #[Hook('form_node_article_form_alter')]
 public function formNodeArticleFormAlter(array &$form, FormStateInterface $form_state): void {

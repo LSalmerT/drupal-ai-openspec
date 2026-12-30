@@ -80,6 +80,10 @@ $account->hasRole('editor');
 
 ## Entity Access Hook
 
+OOP hook attributes require Drupal 10.1+. Register this class in
+`my_module.services.yml` on Drupal 10.1+ and Drupal 11.0; Drupal 11.1+
+auto-discovers classes in `src/Hook/`.
+
 ```php
 #[Hook('node_access')]
 public function nodeAccess(NodeInterface $node, string $op, AccountInterface $account): AccessResultInterface {

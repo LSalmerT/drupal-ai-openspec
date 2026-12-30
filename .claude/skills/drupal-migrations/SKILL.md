@@ -99,16 +99,27 @@ process:
     value: 'draft'
 ```
 
+## Custom Plugin Discovery
+
+Use annotations for plugins that must support Drupal 10 and Drupal 11.0-11.1.
+Drupal 11.2+ also supports PHP attributes for core migration plugins; use those
+when the project targets Drupal 11.2+ exclusively.
+
 ## Custom Source Plugin
 
 ```php
 namespace Drupal\my_module\Plugin\migrate\source;
 
-use Drupal\migrate\Attribute\MigrateSource;
 use Drupal\migrate\Plugin\migrate\source\SqlBase;
 use Drupal\migrate\Row;
 
-#[MigrateSource(id: 'legacy_products', source_module: 'my_module')]
+/**
+ * Defines a source plugin for legacy products.
+ *
+ * @MigrateSource(
+ *   id = "legacy_products"
+ * )
+ */
 final class LegacyProducts extends SqlBase {
 
   public function query() {
@@ -142,12 +153,17 @@ final class LegacyProducts extends SqlBase {
 ```php
 namespace Drupal\my_module\Plugin\migrate\process;
 
-use Drupal\migrate\Attribute\MigrateProcess;
 use Drupal\migrate\MigrateExecutableInterface;
 use Drupal\migrate\ProcessPluginBase;
 use Drupal\migrate\Row;
 
-#[MigrateProcess(id: 'cents_to_decimal')]
+/**
+ * Converts an integer amount in cents to a decimal amount.
+ *
+ * @MigrateProcessPlugin(
+ *   id = "cents_to_decimal"
+ * )
+ */
 final class CentsToDecimal extends ProcessPluginBase {
 
   public function transform($value, MigrateExecutableInterface $migrate_executable, Row $row, $destination_property) {

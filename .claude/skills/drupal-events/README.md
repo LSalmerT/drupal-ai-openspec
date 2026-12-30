@@ -15,7 +15,7 @@ Use when working with:
 | Pattern | Location | Registration |
 |---|---|---|
 | Event subscriber | `src/EventSubscriber/` | `services.yml` with `event_subscriber` tag |
-| OOP Hook | `src/Hook/` | Auto (Drupal 11.1+) |
+| OOP Hook | `src/Hook/` | Manual service (Drupal 10.1 to 11.0); auto (Drupal 11.1+) |
 
 | Use Events When | Use Hooks When |
 |---|---|
