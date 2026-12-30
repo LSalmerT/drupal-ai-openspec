@@ -429,7 +429,7 @@ Edit `mappings.json` and add your team's entries.
 
 ### 6. Adjust `settings.json`
 
-Review `.claude/settings.json` and update the `permissions` block to match your toolchain. The defaults assume DDEV + GitHub CLI. If you use Acquia CLI, copy `settings.local.example.json` to `settings.local.json` and add the `acli` entries.
+Review `.claude/settings.json` and update the `permissions` block to match your toolchain. The defaults assume DDEV + GitHub CLI.
 
 ### 7. Adjust workflow rules
 
