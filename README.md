@@ -109,6 +109,7 @@ Always-loaded context files that shape AI behavior in this project.
 | `project.md` | Generic fallback — **copy from `project.example.md`** to add your prefix conventions |
 | `testing.md` | DTT ExistingSite only, location, structure, what to test |
 | `tooling.md` | All commands run inside DDEV |
+| `translations.md` | POT catalog and `info.yml` translation settings per custom module/theme |
 | `workflow.md` | Branch naming, commit message format, PR target branch |
 
 ### OpenSpec (`/openspec`)

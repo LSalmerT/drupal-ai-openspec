@@ -69,3 +69,10 @@ PHP: Drupal + DrupalPractice PHPCS on `docroot/modules/custom/`, `docroot/themes
 - Framework: DTT ExistingSite (`weitzman\DrupalTestTraits\ExistingSiteBase`)
 - Location: `tests/src/ExistingSite/`
 - Run: `ddev exec vendor/bin/phpunit tests/`
+
+## Translations
+
+- Every custom module/theme has `translations/<machine_name>.pot`, even if empty
+- POT covers all own translatable strings (PHP, JS, Twig, YAML), keeping contexts, plurals, placeholders, and references
+- Update the POT in the same change that adds, changes, or removes strings; no core/contrib strings, no stale entries
+- In each `<machine_name>.info.yml` set `'interface translation project': <machine_name>` and `'interface translation server pattern': modules/custom/<machine_name>/translations/<machine_name>-%language.po` (`themes/custom/...` for themes)
