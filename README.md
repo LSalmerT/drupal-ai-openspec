@@ -455,15 +455,6 @@ This repository is a fork and adaptation of [drupal-ai](https://github.com/edutr
 
 ---
 
-## Credits
-
-Additional references:
-
-- [drupal-at-your-fingertips](https://skills.sh/grasmash/drupal-claude-skills/drupal-at-your-fingertips) by Selwyn Polit / Greg Sherwood — the original Drupal Claude skills reference
-- [drupal-expert](https://skills.sh/madsnorgaard/agent-resources/drupal-expert) by Mads Nørgaard — comprehensive Drupal agent resource
-
----
-
 ## About This Project
 
 Drupal AI + OpenSpec is a reusable AI configuration and OpenSpec starter for adapting across Drupal projects; it is not a Drupal application.
