@@ -61,28 +61,83 @@ Storybook 9 + ViteJS 6, SDC components in `components/`, PostCSS, ESLint, Stylel
 
 PHP: Drupal + DrupalPractice PHPCS on `docroot/modules/custom/`, `docroot/themes/custom/`, `docroot/sites/default/settings.php`. PHPStan level 5, Rector (custom modules only). LF line endings, 2-space indent (4 for composer).
 
-## PHP Design
+## Project Rules
 
-- Prefer `final` for new concrete classes
-- `private` properties by default; `readonly` for injected dependencies
-- Constructor injection; no `\Drupal::service()` in classes
+Before analyzing, generating, or modifying code, read and follow the full rule
+files linked below. These summaries are an index, not a replacement for the
+rules. Do not assume your AI tool automatically loads `.claude/rules/`.
 
-## Testing
+### DocBlocks
 
-- Framework: DTT ExistingSite (`weitzman\DrupalTestTraits\ExistingSiteBase`)
-- Location: `tests/src/ExistingSite/`
-- Run: `ddev exec vendor/bin/phpunit tests/`
+Use Drupal-style docblocks for classes, public methods, and non-trivial protected
+methods. Describe intent and complex array shapes; use inline `@var` only for
+non-obvious types and document relevant exceptions.
 
-## Translations
+Full rule: [DocBlock Rules](.claude/rules/docblocks.md).
 
-- Every custom module/theme has `translations/<machine_name>.pot`, even if empty
-- POT covers all own translatable strings (PHP, JS, Twig, YAML), keeping contexts, plurals, placeholders, and references
-- Update the POT in the same change that adds, changes, or removes strings; no core/contrib strings, no stale entries
-- In each `<machine_name>.info.yml` set `'interface translation project': <machine_name>` and `'interface translation server pattern': modules/custom/<machine_name>/translations/<machine_name>-%language.po` (`themes/custom/...` for themes)
+### Drupal
 
-## Git Workflow
+Use dependency injection, existing module conventions, and APIs supported by the
+project's actual Drupal version. Use the `drupal-hooks` skill for OOP hooks:
+register hook classes explicitly on Drupal 10.1+ and 11.0; auto-discovery in
+`src/Hook/` starts with Drupal 11.1. Do not use procedural hooks.
 
-- Branches: `PRJ-XXX-short-description` (lowercase, hyphens), cut from and merged into `develop`
-- Commits follow [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/): `<type>[scope][!]: <description>` (imperative, no trailing period), with the Jira ticket in a `Refs: PRJ-XXX` footer
-- Types: `feat`, `fix`, `build`, `chore`, `ci`, `docs`, `style`, `refactor`, `perf`, `test`; mark breaking changes with `!` and/or a `BREAKING CHANGE:` footer
-- PR title: `PRJ-XXX: Description`, targeting `develop`
+Full rule: [Drupal Rules](.claude/rules/drupal.md).
+
+### Frontend
+
+Build SDC components in Storybook before integrating them into Drupal. Use
+translated, escaped Twig output and library-managed assets; lint JavaScript and
+CSS and format with Prettier.
+
+Full rule: [Frontend Rules](.claude/rules/frontend.md).
+
+### PHP Design
+
+Prefer `final` concrete classes, private properties, readonly injected
+dependencies, and constructor injection. Preserve clear typing, encapsulation,
+and immutability.
+
+Full rule: [PHP Rules](.claude/rules/php.md).
+
+### PHPCS
+
+Treat `phpcs.xml` as the source of truth for Drupal and DrupalPractice standards.
+Respect excluded rules, follow existing patterns, and flag potential violations
+during review.
+
+Full rule: [PHPCS Rules](.claude/rules/phpcs.md).
+
+### Testing
+
+Use DTT ExistingSite tests extending `weitzman\DrupalTestTraits\ExistingSiteBase`
+in the project-root `tests/src/ExistingSite/`, against the live DDEV site. Test
+observable behavior and integration, not isolated internals; do not add Unit,
+Kernel, or Functional tests.
+
+Full rule: [Testing Rules](.claude/rules/testing.md).
+
+### Tooling
+
+Run Drush, Composer, PHPCS, PHPStan, and PHP binaries inside DDEV:
+`ddev drush`, `ddev composer`, `ddev phpcs`, `ddev phpstan`, and
+`ddev exec vendor/bin/phpunit`. DDEV management commands need no extra prefix.
+
+Full rule: [Tooling Rules](.claude/rules/tooling.md).
+
+### Translations
+
+Every custom module/theme must have `translations/<machine_name>.pot` covering
+all its own translatable strings, with contexts, plurals, placeholders, and source
+references preserved. Synchronize catalogs with source changes and declare the
+translation project and per-language server pattern in its `.info.yml`.
+
+Full rule: [Translation Rules](.claude/rules/translations.md).
+
+### Git Workflow
+
+Use `PRJ-XXX-short-description` branches from `develop` and target `develop` in
+PRs. Follow Conventional Commits with a `Refs: PRJ-XXX` footer; use
+`PRJ-XXX: Description` for PR titles and link the Jira ticket.
+
+Full rule: [Workflow Rules](.claude/rules/workflow.md).

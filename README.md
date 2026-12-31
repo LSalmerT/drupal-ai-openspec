@@ -155,11 +155,11 @@ These steps apply both to new Drupal projects and to projects that already exist
 
 ### 1. Copy the AI toolkit
 
-**Existing projects:** before copying, verify that the destination project has none of `.claude/`, `.codex/`, `openspec/`, `CLAUDE.md` or `AGENTS.md`. The copy commands below would overwrite or mix with them, and `openspec/` must not exist so that `openspec init` starts clean. If any exist, stop and merge manually instead of copying.
+**Existing projects:** before copying, verify that the destination project has none of `.github/`, `.claude/`, `.codex/`, `openspec/`, `CLAUDE.md`, `AGENTS.md` or `AGENTS.example.md`. The copy commands below would overwrite or mix with them, and `openspec/` must not exist so that `openspec init` starts clean. If any exist, stop and merge manually instead of copying.
 
 ```bash
 cd /path/to/your-project
-ls -d .claude .codex openspec CLAUDE.md AGENTS.md 2>/dev/null
+ls -d .github .claude .codex openspec CLAUDE.md AGENTS.md AGENTS.example.md 2>/dev/null
 ```
 
 The command above must print nothing. Then copy the toolkit:
@@ -167,47 +167,53 @@ The command above must print nothing. Then copy the toolkit:
 ```bash
 cp -r /path/to/this-repo/.claude /path/to/your-project/.claude
 cp -r /path/to/this-repo/.codex /path/to/your-project/.codex
+cp -r /path/to/this-repo/.github /path/to/your-project/.github
+cp /path/to/this-repo/CLAUDE.md /path/to/your-project/CLAUDE.md
 ```
 
 The `openspec/` directory is not copied: you create it in step 3 with `openspec init`.
 
-Also copy both templates to the project root. They are the input for the next step and are not the final files:
+`CLAUDE.md` is preconfigured and copied above. Copy `AGENTS.example.md` as the only template input for the next step:
 
 ```bash
-cp /path/to/this-repo/CLAUDE.example.md /path/to/your-project/CLAUDE.example.md
 cp /path/to/this-repo/AGENTS.example.md /path/to/your-project/AGENTS.example.md
 ```
 
-`CLAUDE.md` and `AGENTS.md` are created in the next step.
+`AGENTS.md` is generated in the next step. Do not overwrite the preconfigured `CLAUDE.md`.
 
-### 2. Generate your `CLAUDE.md` and `AGENTS.md`
+### 2. Generate your `AGENTS.md`
 
-Both files are always created: `CLAUDE.md` for Claude Code and `AGENTS.md` for Codex. `CLAUDE.example.md` and `AGENTS.example.md` are production-grade references for each. Rather than editing by hand, paste one of these prompts into your AI tool.
+`CLAUDE.md` is already preconfigured for Claude Code. This step creates only `AGENTS.md`, using `AGENTS.example.md` as its reference. Paste one of these prompts into your AI tool.
+
+The template includes one summary and relative link for every rule in `.claude/rules/`.
+Preserve these sections in the generated `AGENTS.md` so tools that read it are
+instructed to read the full rules; links alone do not automatically load their contents.
 
 **New project** (nothing to analyze yet):
 
 ```
-Read `CLAUDE.example.md` and `AGENTS.example.md`, then help me create my own
-`CLAUDE.md` and `AGENTS.md` for a new Drupal project, each based on its own template.
+Read `AGENTS.example.md`, then help me create `AGENTS.md` for a new Drupal project.
+`CLAUDE.md` is already preconfigured; do not create, overwrite, or modify it.
 Ask me one section at a time about: DDEV project name, module prefix, theme name,
 custom modules, configuration sync directory, environment-specific config split
 directories (if any), hosting platform, base branch, and CI/CD setup. Also ask me to
 choose Drupal 10.1+ or Drupal 11. After I choose, consult the official Drupal system
 requirements and ask me to choose compatible PHP and MySQL versions; present
 only versions supported by that Drupal major version.
-Use my answers for both files and keep them consistent. Include the selected
-Drupal, PHP, and MySQL versions in both files, and ensure their Drupal guidance
-matches the selected Drupal version. Include the confirmed config sync and split
-paths in both files; do not assume a `config/` directory.
-Once I confirm both files, delete `CLAUDE.example.md` and `AGENTS.example.md`
-from the project root.
+Use my answers to create `AGENTS.md` and keep it consistent with the preconfigured
+`CLAUDE.md`. Include the selected Drupal, PHP, and MySQL versions and confirmed
+config sync and split paths; do not assume a `config/` directory.
+Read every rule in `.claude/rules/`. Preserve one section per rule in `AGENTS.md`,
+with a short, accurate summary and a relative Markdown link to its full file.
+Keep the instruction to read and follow the full rules, not just their summaries.
+Once I confirm `AGENTS.md`, delete `AGENTS.example.md` from the project root.
 ```
 
 **Existing project** (the AI analyzes the codebase first):
 
 ```
-Read `CLAUDE.example.md` and `AGENTS.example.md`, then analyze this existing Drupal
-project to create my own `CLAUDE.md` and `AGENTS.md`, each based on its own template.
+Read `AGENTS.example.md`, then analyze this existing Drupal project to create
+`AGENTS.md` only. The preconfigured `CLAUDE.md` must remain unchanged.
 
 First, extract as much information as possible from the repository itself, without
 asking me. Inspect, for example: `composer.json` and `composer.lock` (Drupal core and
@@ -229,17 +235,18 @@ me to confirm or choose compatible PHP and MySQL versions. If the repository's
 configured versions are incompatible, explain that and ask me to choose supported
 versions; do not silently change the configuration. For anything else you could not
 find or are unsure about, ask me one question at a time.
-Use the confirmed Drupal, PHP, and MySQL versions in both files, keep them
-consistent, and ensure their Drupal guidance matches the selected Drupal version.
-Include the verified config sync directory and environment-specific split paths
-in both files. If they cannot be confirmed from the repository, ask me rather
-than assuming a directory name.
-Do not invent values. Only write the files once I confirm.
-Once I confirm both files, delete `CLAUDE.example.md` and `AGENTS.example.md`
-from the project root.
+Use the confirmed Drupal, PHP, and MySQL versions in `AGENTS.md`, and keep it
+consistent with the preconfigured `CLAUDE.md`. Include the verified config sync
+directory and environment-specific split paths. If they cannot be confirmed from
+the repository, ask me rather than assuming a directory name.
+Do not invent values. Only write `AGENTS.md` once I confirm.
+Read every rule in `.claude/rules/`. Preserve one section per rule in `AGENTS.md`,
+with a short, accurate summary and a relative Markdown link to its full file.
+Keep the instruction to read and follow the full rules, not just their summaries.
+Once I confirm `AGENTS.md`, delete `AGENTS.example.md` from the project root.
 ```
 
-The templates are only inputs: they must not remain in the project after `CLAUDE.md` and `AGENTS.md` are created.
+`AGENTS.example.md` is only an input and must not remain in the project after `AGENTS.md` is created.
 
 ### 3. Initialize and configure OpenSpec
 
