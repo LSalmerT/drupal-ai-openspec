@@ -1,4 +1,5 @@
 ---
+applyTo: "**"
 name: tooling
 description: Tooling conventions for this project — command prefixes and execution environment
 ---

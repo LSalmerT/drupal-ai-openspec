@@ -1,4 +1,5 @@
 ---
+applyTo: "**"
 name: translations
 description: Translation catalog conventions — POT files for custom modules and themes
 ---

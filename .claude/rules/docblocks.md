@@ -1,3 +1,7 @@
+---
+applyTo: "**"
+---
+
 # DocBlock Rules
 
 - Drupal-style docblocks on all classes and public methods; protected methods with non-trivial logic.

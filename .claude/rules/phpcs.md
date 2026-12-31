@@ -1,3 +1,7 @@
+---
+applyTo: "**"
+---
+
 # PHPCS Rules
 
 - `phpcs.xml` is the source of truth (Drupal + DrupalPractice standards).

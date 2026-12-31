@@ -1,4 +1,5 @@
 ---
+applyTo: "**"
 name: testing
 description: Testing conventions — framework choice, test location, structure, and naming for this project
 ---

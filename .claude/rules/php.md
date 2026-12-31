@@ -1,3 +1,7 @@
+---
+applyTo: "**"
+---
+
 # PHP Rules
 
 - New concrete classes: prefer `final` (skip if abstract, inheritance-intended, or project style differs).

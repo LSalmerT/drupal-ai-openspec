@@ -1,4 +1,5 @@
 ---
+applyTo: "**"
 name: workflow
 description: Git and PR workflow conventions — branch naming, commit messages, PR process, and base branch
 ---

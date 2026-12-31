@@ -126,7 +126,6 @@ Always-loaded context files that shape AI behavior in this project.
 | `frontend.md` | SDC components, Twig escaping, `libraries.yml`, Storybook-first |
 | `php.md` | `final` classes, `private` properties, `readonly` DI, immutability |
 | `phpcs.md` | `phpcs.xml` as source of truth, flag violations during review |
-| `project.md` | Generic fallback — **copy from `project.example.md`** to add your prefix conventions |
 | `testing.md` | DTT ExistingSite only, location, structure, what to test |
 | `tooling.md` | All commands run inside DDEV |
 | `translations.md` | POT catalog and `info.yml` translation settings per custom module/theme |
@@ -155,11 +154,11 @@ These steps apply both to new Drupal projects and to projects that already exist
 
 ### 1. Copy the AI toolkit
 
-**Existing projects:** before copying, verify that the destination project has none of `.github/`, `.claude/`, `.codex/`, `openspec/`, `CLAUDE.md`, `AGENTS.md` or `AGENTS.example.md`. The copy commands below would overwrite or mix with them, and `openspec/` must not exist so that `openspec init` starts clean. If any exist, stop and merge manually instead of copying.
+**Existing projects:** before copying, verify that the destination project has none of `.github/`, `.claude/`, `.codex/`, `.cursor/`, `openspec/`, `CLAUDE.md`, `AGENTS.md` or `AGENTS.example.md`. The copy commands below would overwrite or mix with them, and `openspec/` must not exist so that `openspec init` starts clean. If any exist, stop and merge manually instead of copying.
 
 ```bash
 cd /path/to/your-project
-ls -d .github .claude .codex openspec CLAUDE.md AGENTS.md AGENTS.example.md 2>/dev/null
+ls -d .github .claude .codex .cursor openspec CLAUDE.md AGENTS.md AGENTS.example.md 2>/dev/null
 ```
 
 The command above must print nothing. Then copy the toolkit:
@@ -167,21 +166,81 @@ The command above must print nothing. Then copy the toolkit:
 ```bash
 cp -r /path/to/this-repo/.claude /path/to/your-project/.claude
 cp -r /path/to/this-repo/.codex /path/to/your-project/.codex
+cp -r /path/to/this-repo/.cursor /path/to/your-project/.cursor
 cp -r /path/to/this-repo/.github /path/to/your-project/.github
 cp /path/to/this-repo/CLAUDE.md /path/to/your-project/CLAUDE.md
 ```
 
-The `openspec/` directory is not copied: you create it in step 3 with `openspec init`.
+The `openspec/` directory is not copied: you create it in step 4 with `openspec init`.
 
-`CLAUDE.md` is preconfigured and copied above. Copy `AGENTS.example.md` as the only template input for the next step:
+`CLAUDE.md` is preconfigured and copied above. Copy `AGENTS.example.md` as the only template input for step 3:
 
 ```bash
 cp /path/to/this-repo/AGENTS.example.md /path/to/your-project/AGENTS.example.md
 ```
 
-`AGENTS.md` is generated in the next step. Do not overwrite the preconfigured `CLAUDE.md`.
+`AGENTS.md` is generated in step 3, after making the skills and rules available. Do not overwrite the preconfigured `CLAUDE.md`.
 
-### 2. Generate your `AGENTS.md`
+### 2. Make the skills and rules available to your AI tool
+
+Skills live in `.claude/skills/` and are native to Claude Code, which needs no extra steps. Other tools can discover them directly or use the setup below, depending on their supported skill locations.
+
+Run the symlink commands from the project root, once per clone. Before each
+command, check that its destination does not exist, including as a symlink.
+If it exists, inspect and merge manually instead of overwriting it.
+
+**OpenAI Codex** reads repository skills from `.agents/skills/`. Symlink it to `.claude/skills/` so both tools share the same skills:
+
+```bash
+mkdir -p .agents
+ln -s ../.claude/skills .agents/skills
+```
+
+`.codex/` contains the integration guide, not the native skill directory.
+See [`.codex/README.md`](.codex/README.md) for setup, project instructions, and maintenance.
+
+**Cursor** uses `AGENTS.md` for project instructions, including the summaries
+and links to the shared rules. Expose the skills in its native skill directory:
+
+```bash
+mkdir -p .cursor
+ln -s ../.claude/skills .cursor/skills
+```
+
+See [`.cursor/README.md`](.cursor/README.md) for setup, rule handling, and maintenance.
+
+**GitHub Copilot in VS Code** discovers Agent Skills and loads their full content
+when relevant. Symlink its native `.github/skills/` directory to `.claude/skills/`
+so both tools share the same skills:
+
+```bash
+mkdir -p .github
+ln -s ../.claude/skills .github/skills
+```
+
+To add more skills later, install them into `.claude/skills/` with `npx skills add https://github.com/LSalmerT/drupal-ai-openspec --skill SKILL_NAME`. The directory symlinks expose them to all three tools.
+
+**GitHub Copilot rules.** Skills and instructions are separate: do not concatenate
+skills into `.github/copilot-instructions.md` or create a `.github/rules` symlink.
+Copilot's native rule files live in `.github/instructions/*.instructions.md`.
+Each source rule in `.claude/rules/` includes `applyTo: "**"` for Copilot while
+retaining its Claude-compatible Markdown and metadata. The toolkit includes one
+relative symlink per rule, using Copilot's required `*.instructions.md` filename.
+There are no generated copies.
+
+To create these links in a project that does not already have them:
+
+```bash
+mkdir -p .github/instructions
+for rule in .claude/rules/*.md; do
+  ln -s "../../$rule" ".github/instructions/$(basename "$rule" .md).instructions.md"
+done
+```
+
+See [`.github/README.md`](.github/README.md) for project instructions, existing rule
+links, maintenance, and discovery checks.
+
+### 3. Generate your `AGENTS.md`
 
 `CLAUDE.md` is already preconfigured for Claude Code. This step creates only `AGENTS.md`, using `AGENTS.example.md` as its reference. Paste one of these prompts into your AI tool.
 
@@ -248,9 +307,9 @@ Once I confirm `AGENTS.md`, delete `AGENTS.example.md` from the project root.
 
 `AGENTS.example.md` is only an input and must not remain in the project after `AGENTS.md` is created.
 
-### 3. Initialize and configure OpenSpec
+### 4. Initialize and configure OpenSpec
 
-#### 3.1 Initialize OpenSpec (new and existing projects)
+#### 4.1 Initialize OpenSpec (new and existing projects)
 
 Run this from the project root and follow the prompts to choose the AI tools you use:
 
@@ -264,13 +323,13 @@ Then edit `openspec/config.yaml` to add context and rules that agents should fol
 
 **Existing projects:** continue with the steps below to document the current behavior before planning new functionality.
 
-#### 3.2 Document an existing project (existing projects only)
+#### 4.2 Document an existing project (existing projects only)
 
 Open the project root as the workspace in an AI coding assistant that can inspect the repository, using its **Agent** mode or an equivalent mode that can read and create files when explicitly asked.
 
 Run the steps in order: review the temporary context before deriving capabilities, approve the capability structure before generating specs, and remove the temporary context only after reviewing and validating the specs. Before starting, make sure no `CONTEXT.md` exists in the project root.
 
-##### 3.2.1 Create a temporary implementation context
+##### 4.2.1 Create a temporary implementation context
 
 Ask the assistant to inspect the project and write a factual implementation analysis to `CONTEXT.md` at the project root. This temporary file helps organize the analysis; it is not an OpenSpec specification and must not be committed.
 
@@ -316,7 +375,7 @@ unverified behavior or limitations.
 
 Review `CONTEXT.md` against the cited source. Correct factual errors and make sure important uncertainties remain clearly marked before continuing.
 
-##### 3.2.2 Analyze and approve the capability structure
+##### 4.2.2 Analyze and approve the capability structure
 
 Using the reviewed context as an index, ask the assistant to identify the existing capabilities. It must still check the source code and must not create or modify files during this step:
 
@@ -357,7 +416,7 @@ Wait for my approval before creating or modifying any files.
 
 Review the proposed capability boundaries and directory names. Correct omissions or overlaps, resolve important questions, and explicitly approve the structure before continuing. The context file helps locate evidence but does not replace verification against the implementation.
 
-##### 3.2.3 Create the approved specifications
+##### 4.2.3 Create the approved specifications
 
 Only after approving the structure, ask the assistant to create the initial specification files directly under `openspec/specs/`:
 
@@ -392,7 +451,7 @@ not be confirmed, and confirm that no files outside openspec/specs/ were changed
 
 Creating these initial specs directly is appropriate because they record verified existing behavior; they do not propose a functional change.
 
-##### 3.2.4 Review, validate and fix the specifications
+##### 4.2.4 Review, validate and fix the specifications
 
 Validation checks the structure and format of the specifications; it does not guarantee that they reflect the real behavior of the code. Run it, then add an AI review against the implementation:
 
@@ -421,7 +480,7 @@ Return a review report grouped by severity.
 
 Use the assistant to resolve the reported points, then run `openspec validate --specs --strict` again before continuing.
 
-##### 3.2.5 Remove the temporary context file
+##### 4.2.5 Remove the temporary context file
 
 After the specifications are reviewed and pass validation, remove `CONTEXT.md` from the project root, if and only if it was created in this workflow. The reviewed `openspec/specs/` content is the durable record of existing behavior.
 
@@ -433,36 +492,6 @@ remain unchanged.
 ```
 
 You do not need to specify the entire application before using OpenSpec. Adopt it capability by capability, then use a separate OpenSpec change for each new feature, significant fix, or architectural update.
-
-### 4. Make the skills available to your AI tool
-
-Skills live in `.claude/skills/` and are native to Claude Code, which needs no extra steps. The knowledge is plain markdown, so it can be reused in other tools. Run this once per project clone.
-
-**OpenAI Codex** reads skills from `.codex/skills/`. Symlink it to `.claude/skills/` so both tools share the same skills:
-
-```bash
-ln -s ../.claude/skills .codex/skills
-```
-
-See [`.codex/README.md`](.codex/README.md) for details.
-
-**Cursor** loads rules from `.cursor/rules/`. Symlink the skills you want as rules:
-
-```bash
-mkdir -p .cursor/rules
-for skill in .claude/skills/*/; do
-  ln -s "../../${skill}SKILL.md" ".cursor/rules/$(basename "$skill").md"
-done
-```
-
-**GitHub Copilot** reads `.github/copilot-instructions.md` as custom instructions. Concatenate the skills you want into that file:
-
-```bash
-mkdir -p .github
-cat .claude/skills/drupal-hooks/SKILL.md .claude/skills/drupal-services/SKILL.md >> .github/copilot-instructions.md
-```
-
-To add more skills later, install them with `npx skills add https://github.com/LSalmerT/drupal-ai-openspec --skill SKILL_NAME`. Codex picks them up through the symlink; for Cursor and Copilot, repeat the commands above.
 
 ### 5. Set up team mappings and Git provider access
 

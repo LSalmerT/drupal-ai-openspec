@@ -1,4 +1,5 @@
 ---
+applyTo: "**"
 name: frontend
 description: Frontend conventions — SDC components, Twig templates, libraries, and theme tooling
 ---

@@ -1,3 +1,7 @@
+---
+applyTo: "**"
+---
+
 # Drupal Rules
 
 - Prefer DI; avoid `\Drupal::service()` in classes.
