@@ -169,11 +169,11 @@ Neither discovery nor an instruction to read a rule guarantees compliance.
 
 OpenSpec provides the spec-driven development workflow for project changes. Keep enduring product and technical requirements in `openspec/specs/`; create proposed changes in `openspec/changes/`, refine their specifications and tasks, implement the approved change, then archive it when complete.
 
-The `openspec/` directory in this repository is only an example of an initialized project; in your project, create it with `openspec init` (see [Adopt in a New or Existing Drupal Project](#adopt-in-a-new-or-existing-drupal-project)).
+The `openspec/` directory in this repository is the starter structure; copy it into your project and run `openspec init` to generate the tool-specific skills (see [Adopt in a New or Existing Drupal Project](#adopt-in-a-new-or-existing-drupal-project)).
 
 **AI compatibility:**
 - **Claude Code, GitHub Copilot in VS Code, OpenAI Codex, and Cursor:** compatible with the shared specification files and CLI workflow, provided the assistant can access the workspace and the required tools.
-- **Tool-specific integration:** run `openspec init` and select the target tools. This example directory alone does not install or register OpenSpec commands or skills for every assistant.
+- **Tool-specific integration:** run `openspec init` and select the target tools. The starter directory alone does not install or register OpenSpec commands or skills for every assistant.
 
 ### Hooks (`/hooks`)
 
@@ -199,7 +199,7 @@ These steps apply both to new Drupal projects and to projects that already exist
 
 ### 1. Copy the AI toolkit
 
-**Existing projects:** before copying, verify that the destination project has none of `.github/`, `.claude/`, `.codex/`, `.cursor/`, `openspec/`, `CLAUDE.md`, `AGENTS.md` or `AGENTS.example.md`. The copy commands below would overwrite or mix with them, and `openspec/` must not exist so that `openspec init` starts clean. If any exist, stop and merge manually instead of copying.
+**Existing projects:** before copying, verify that the destination project has none of `.github/`, `.claude/`, `.codex/`, `.cursor/`, `openspec/`, `CLAUDE.md`, `AGENTS.md` or `AGENTS.example.md`. The copy commands below would overwrite or mix with them, and `openspec/` would be mixed with the starter one. If any exist, stop and merge manually instead of copying.
 
 ```bash
 cd /path/to/your-project
@@ -213,81 +213,33 @@ cp -r /path/to/this-repo/.claude /path/to/your-project/.claude
 cp -r /path/to/this-repo/.codex /path/to/your-project/.codex
 cp -r /path/to/this-repo/.cursor /path/to/your-project/.cursor
 cp -r /path/to/this-repo/.github /path/to/your-project/.github
+cp -r /path/to/this-repo/openspec /path/to/your-project/openspec
 cp /path/to/this-repo/CLAUDE.md /path/to/your-project/CLAUDE.md
 ```
 
-The `openspec/` directory is not copied: you create it in step 4 with `openspec init`.
+The copied `openspec/` directory is the starter structure (`config.yaml`, `specs/`, `changes/`). It does not include the OpenSpec skills or commands for your AI tool: each person generates those in step 4 with `openspec init`.
 
-`CLAUDE.md` is preconfigured and copied above. Copy `AGENTS.example.md` as the only template input for step 3:
+`CLAUDE.md` is preconfigured and copied above. Copy `AGENTS.example.md` as template input for step 3:
 
 ```bash
 cp /path/to/this-repo/AGENTS.example.md /path/to/your-project/AGENTS.example.md
 ```
 
-`AGENTS.md` is generated in step 3, after making the skills and rules available. Do not overwrite the preconfigured `CLAUDE.md`.
+`AGENTS.md` is generated in step 3, after making the skills and rules available.
 
 ### 2. Make the skills and rules available to your AI tool
 
-Skills live in `.claude/skills/` and are native to Claude Code, which needs no extra steps. Other tools can discover them directly or use the setup below, depending on their supported skill locations.
+Skills live in `.claude/skills/` and are native to Claude Code, which needs no extra steps. For the other tools, follow each setup guide (run from the project root, once per clone):
 
-Run the symlink commands from the project root, once per clone. Before each
-command, check that its destination does not exist, including as a symlink.
-If it exists, inspect and merge manually instead of overwriting it.
+- **OpenAI Codex:** [`.codex/README.md`](.codex/README.md)
+- **Cursor:** [`.cursor/README.md`](.cursor/README.md)
+- **GitHub Copilot in VS Code:** [`.github/README.md`](.github/README.md)
 
-**OpenAI Codex** reads repository skills from `.agents/skills/`. Symlink it to `.claude/skills/` so both tools share the same skills:
-
-```bash
-mkdir -p .agents
-ln -s ../.claude/skills .agents/skills
-```
-
-`.codex/` contains the integration guide, not the native skill directory.
-See [`.codex/README.md`](.codex/README.md) for setup, project instructions, and maintenance.
-
-**Cursor** uses `AGENTS.md` for project instructions, including the summaries
-and links to the shared rules. Expose the skills in its native skill directory:
-
-```bash
-mkdir -p .cursor
-ln -s ../.claude/skills .cursor/skills
-```
-
-See [`.cursor/README.md`](.cursor/README.md) for setup, rule handling, and maintenance.
-
-**GitHub Copilot in VS Code** discovers Agent Skills and loads their full content
-when relevant. Symlink its native `.github/skills/` directory to `.claude/skills/`
-so both tools share the same skills:
-
-```bash
-mkdir -p .github
-ln -s ../.claude/skills .github/skills
-```
-
-To add more skills later, install them into `.claude/skills/` with `npx skills add https://github.com/LSalmerT/drupal-ai-openspec --skill SKILL_NAME`. The directory symlinks expose them to all three tools.
-
-**GitHub Copilot rules.** Skills and instructions are separate: do not concatenate
-skills into `.github/copilot-instructions.md` or create a `.github/rules` symlink.
-Copilot's native rule files live in `.github/instructions/*.instructions.md`.
-Each source rule in `.claude/rules/` includes `applyTo: "**"` for Copilot while
-retaining its Claude-compatible Markdown and metadata. The toolkit includes one
-relative symlink per rule, using Copilot's required `*.instructions.md` filename.
-There are no generated copies.
-
-To create these links in a project that does not already have them:
-
-```bash
-mkdir -p .github/instructions
-for rule in .claude/rules/*.md; do
-  ln -s "../../$rule" ".github/instructions/$(basename "$rule" .md).instructions.md"
-done
-```
-
-See [`.github/README.md`](.github/README.md) for project instructions, existing rule
-links, maintenance, and discovery checks.
+To add more skills later, install them into `.claude/skills/` with `npx skills add https://github.com/LSalmerT/drupal-ai-openspec --skill SKILL_NAME`.
 
 ### 3. Generate your `AGENTS.md`
 
-`CLAUDE.md` is already preconfigured for Claude Code. This step creates only `AGENTS.md`, using `AGENTS.example.md` as its reference. Paste one of these prompts into your AI tool.
+This step creates `AGENTS.md`, using `AGENTS.example.md` as its reference. Paste one of these prompts into your AI tool.
 
 The template includes one summary and relative link for every rule in `.claude/rules/`.
 Preserve these sections in the generated `AGENTS.md` so tools that read it are
@@ -317,7 +269,7 @@ Once I confirm `AGENTS.md`, delete `AGENTS.example.md` from the project root.
 
 ```
 Read `AGENTS.example.md`, then analyze this existing Drupal project to create
-`AGENTS.md` only. The preconfigured `CLAUDE.md` must remain unchanged.
+`AGENTS.md`.
 
 First, extract as much information as possible from the repository itself, without
 asking me. Inspect, for example: `composer.json` and `composer.lock` (Drupal core and
@@ -339,8 +291,7 @@ me to confirm or choose compatible PHP and MySQL versions. If the repository's
 configured versions are incompatible, explain that and ask me to choose supported
 versions; do not silently change the configuration. For anything else you could not
 find or are unsure about, ask me one question at a time.
-Use the confirmed Drupal, PHP, and MySQL versions in `AGENTS.md`, and keep it
-consistent with the preconfigured `CLAUDE.md`. Include the verified config sync
+Use the confirmed Drupal, PHP, and MySQL versions in `AGENTS.md`. Include the verified config sync
 directory and environment-specific split paths. If they cannot be confirmed from
 the repository, ask me rather than assuming a directory name.
 Do not invent values. Only write `AGENTS.md` once I confirm.
@@ -356,11 +307,13 @@ Once I confirm `AGENTS.md`, delete `AGENTS.example.md` from the project root.
 
 #### 4.1 Initialize OpenSpec (new and existing projects)
 
-Run this from the project root and follow the prompts to choose the AI tools you use:
+The `openspec/` structure was already copied in step 1. Run this from the project root, once per clone (each teammate), and follow the prompts to choose the AI tools you use. It generates the OpenSpec skills and commands for those tools and keeps the existing `openspec/` content:
 
 ```bash
 openspec init
 ```
+
+To refresh the generated skills after upgrading the OpenSpec CLI, run `openspec update`.
 
 Then edit `openspec/config.yaml` to add context and rules that agents should follow when creating proposals, specifications, and tasks.
 

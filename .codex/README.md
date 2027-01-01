@@ -22,15 +22,6 @@ Codex supports symlinked skill directories. It discovers the available skills
 and loads their full instructions when selected, rather than loading all skill
 content into every conversation.
 
-## Project instructions
-
-Generate the project-root `AGENTS.md` using
-[`AGENTS.example.md`](../AGENTS.example.md) and the prompts in the
-[main README](../README.md#3-generate-your-agentsmd).
-Codex reads that file for project conventions; its rule summaries and links
-instruct the agent to read the full rules in
-[`.claude/rules/`](../.claude/rules/).
-
 ## Installing skills
 
 ```bash
