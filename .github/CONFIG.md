@@ -1,6 +1,6 @@
 # GitHub Copilot Integration
 
-This directory integrates GitHub Copilot in VS Code with the shared toolkit.
+This directory integrates GitHub Copilot with the shared toolkit.
 Skill and rule content remains in `.claude/`; this directory exposes it through
 Copilot's native locations without generated copies.
 

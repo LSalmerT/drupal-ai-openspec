@@ -47,7 +47,6 @@ not merely whether an assistant can read Markdown files. It assumes the setup in
 [step 2](#2-make-the-skills-and-rules-available-to-your-ai-tool) is complete and
 the project-specific `AGENTS.md` has been generated where required. Documented
 setup commands are not proof that a particular clone or client has loaded them.
-GitHub Copilot compatibility here refers to Copilot in VS Code, not every Copilot client.
 
 ### Skills (`/skills`)
 
@@ -55,7 +54,7 @@ Invoke-on-demand reference knowledge loaded only when the task requires it, keep
 
 **AI compatibility:**
 - **Claude Code:** native discovery from `.claude/skills/`.
-- **GitHub Copilot in VS Code:** compatible through `.github/skills/`; some session modes also discover `.claude/skills/` directly.
+- **GitHub Copilot:** compatible through `.github/skills/`; some session modes also discover `.claude/skills/` directly.
 - **OpenAI Codex:** compatible through `.agents/skills/`.
 - **Cursor:** compatible through `.cursor/skills/`.
 
@@ -105,7 +104,7 @@ Specialized subagents Claude can delegate to for focused work.
 
 **AI compatibility:**
 - **Claude Code:** native agents from `.claude/agents/`, including Claude-specific tools, model settings, and skill configuration.
-- **GitHub Copilot in VS Code:** VS Code supports discovery of agents in Claude format; effective tools, models, and delegation behavior depend on the selected harness. Verify them in the Agent Customizations editor.
+- **GitHub Copilot:** VS Code supports discovery of agents in Claude format; effective tools, models, and delegation behavior depend on the selected harness. Verify them in the Agent Customizations editor.
 - **OpenAI Codex and Cursor:** not integrated as native agents by this toolkit. They can read the files as guidance, but that does not register these roles as subagents or transfer their configuration.
 
 | Agent | Role |
@@ -127,7 +126,7 @@ Slash commands for common workflows.
 
 **AI compatibility:**
 - **Claude Code:** compatible with `.claude/commands/`; current Claude Code also treats custom commands as skills.
-- **GitHub Copilot in VS Code:** environment-dependent. Some integrations expose Claude commands, but this toolkit has no explicit portable command bridge. Verify availability before relying on a slash command.
+- **GitHub Copilot:** environment-dependent. Some integrations expose Claude commands, but this toolkit has no explicit portable command bridge. Verify availability before relying on a slash command.
 - **OpenAI Codex and Cursor:** not integrated as native commands by this toolkit. The skill-directory symlinks do not include `.claude/commands/`; reading a command file manually is not the same as registering it.
 
 | Command | What it does |
@@ -147,7 +146,7 @@ Shared context files that shape AI behavior in this project.
 
 **AI compatibility:**
 - **Claude Code:** native rules from `.claude/rules/`; the current rules apply generally.
-- **GitHub Copilot in VS Code:** compatible through the included `.github/instructions/*.instructions.md` symlinks and `applyTo: "**"` metadata.
+- **GitHub Copilot:** compatible through the included `.github/instructions/*.instructions.md` symlinks and `applyTo: "**"` metadata.
 - **OpenAI Codex and Cursor:** compatible as referenced guidance through the generated `AGENTS.md`, whose summaries instruct the agent to read the full rules. They are not registered as native rule files by this toolkit.
 
 Links in `AGENTS.md` do not automatically inject their target content into context.
@@ -172,7 +171,7 @@ OpenSpec provides the spec-driven development workflow for project changes. Keep
 The `openspec/` directory in this repository is the starter structure; copy it into your project and run `openspec init` to generate the tool-specific skills (see [Adopt in a New or Existing Drupal Project](#adopt-in-a-new-or-existing-drupal-project)).
 
 **AI compatibility:**
-- **Claude Code, GitHub Copilot in VS Code, OpenAI Codex, and Cursor:** compatible with the shared specification files and CLI workflow, provided the assistant can access the workspace and the required tools.
+- **Claude Code, GitHub Copilot, OpenAI Codex, and Cursor:** compatible with the shared specification files and CLI workflow, provided the assistant can access the workspace and the required tools.
 - **Tool-specific integration:** run `openspec init` and select the target tools. The starter directory alone does not install or register OpenSpec commands or skills for every assistant.
 
 ### Hooks (`/hooks`)
@@ -181,7 +180,7 @@ Shell scripts triggered automatically by AI tool events (Claude Code hooks).
 
 **AI compatibility:**
 - **Claude Code:** native activation through the event registrations in `.claude/settings.json`.
-- **GitHub Copilot in VS Code, OpenAI Codex, and Cursor:** not integrated as automatic session hooks by this toolkit. Their own hook capabilities do not make them consume Claude's registrations.
+- **GitHub Copilot, OpenAI Codex, and Cursor:** not integrated as automatic session hooks by this toolkit. Their own hook capabilities do not make them consume Claude's registrations.
 
 Other assistants with terminal access can execute the scripts explicitly, subject
 to their own permissions. Claude's permission settings do not transfer to them.
@@ -233,7 +232,7 @@ Skills live in `.claude/skills/` and are native to Claude Code, which needs no e
 
 - **OpenAI Codex:** [`.codex/CONFIG.md`](.codex/CONFIG.md)
 - **Cursor:** [`.cursor/CONFIG.md`](.cursor/CONFIG.md)
-- **GitHub Copilot in VS Code:** [`.github/CONFIG.md`](.github/CONFIG.md)
+- **GitHub Copilot:** [`.github/CONFIG.md`](.github/CONFIG.md)
 
 To add more skills later, install them into `.claude/skills/` with `npx skills add https://github.com/LSalmerT/drupal-ai-openspec --skill SKILL_NAME`.
 
