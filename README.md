@@ -231,9 +231,9 @@ cp /path/to/this-repo/AGENTS.example.md /path/to/your-project/AGENTS.example.md
 
 Skills live in `.claude/skills/` and are native to Claude Code, which needs no extra steps. For the other tools, follow each setup guide (run from the project root, once per clone):
 
-- **OpenAI Codex:** [`.codex/README.md`](.codex/README.md)
-- **Cursor:** [`.cursor/README.md`](.cursor/README.md)
-- **GitHub Copilot in VS Code:** [`.github/README.md`](.github/README.md)
+- **OpenAI Codex:** [`.codex/CONFIG.md`](.codex/CONFIG.md)
+- **Cursor:** [`.cursor/CONFIG.md`](.cursor/CONFIG.md)
+- **GitHub Copilot in VS Code:** [`.github/CONFIG.md`](.github/CONFIG.md)
 
 To add more skills later, install them into `.claude/skills/` with `npx skills add https://github.com/LSalmerT/drupal-ai-openspec --skill SKILL_NAME`.
 
