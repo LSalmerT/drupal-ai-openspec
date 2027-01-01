@@ -19,6 +19,7 @@ Install these tools on the development system before using this toolkit with a D
 | DDEV | Configure and run the local Drupal development environment |
 | Docker | Container runtime used by DDEV |
 | Node.js and npm | Run the OpenSpec CLI and JavaScript-based frontend tooling |
+| Python 3 | Run Python-based helper scripts and tooling used by AI assistants |
 | GitHub CLI (`gh`) | Optional. PR commands on GitHub repositories |
 | `curl` | Optional. PR commands on Bitbucket (REST API), no extra CLI needed |
 
@@ -31,7 +32,7 @@ Instead of checking each tool by hand, ask your AI assistant to do it. Paste thi
 ```text
 Check that this machine meets the "System Requirements" section of README.md.
 For each dependency in the table, run `command -v <tool>` and `<tool> --version`
-(openspec, git, ddev, docker, node, npm, gh, curl). Do not install anything and
+(openspec, git, ddev, docker, node, npm, python3, gh, curl). Do not install anything and
 do not change any file. Report a table with dependency, installed version and
 status (OK / MISSING), marking `gh` and `curl` as optional. Then list what is
 missing and how to install it on my operating system, and wait for my
