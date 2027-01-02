@@ -12,8 +12,8 @@ database features compatible with the selected MySQL version.
 ddev drush cr && ddev drush cim && ddev drush cex && ddev drush updb
 
 # Frontend (my_theme theme)
-ddev exec 'cd docroot/themes/custom/my_theme && npm run dev'
-ddev exec 'cd docroot/themes/custom/my_theme && npm run build'
+ddev exec 'cd web/themes/custom/drupaltest && npm run dev'
+ddev exec 'cd web/themes/custom/drupaltest && npm run build'
 
 # Code quality (run before PR)
 ddev phpcs && ddev phpstan
@@ -38,12 +38,14 @@ ddev exec vendor/bin/phpunit tests/
 
 ## Custom Theme (`docroot/themes/custom/my_theme/`)
 
-Storybook 9 + ViteJS 6, SDC components in `components/`, PostCSS, ESLint, Stylelint, Prettier.
-
 ## Key Paths
 
 - Config sync: `<configured directory>` (the value of `$settings['config_sync_directory']`)
+- Composer project root: repository root
+- Drupal document root: `web/`
 - Environment-specific config: `<split directories or none>` (mechanism: `<config_split, other, or none>`)
+- Downloaded locale translations: root `translations/` (the value of
+  `$settings['locale_translation_path']`); keep `.po` files versionable
 - Tests: `tests/src/ExistingSite/` (DTT / `ExistingSiteBase`)
 - Drush commands: `drush/Commands/MyProject/`
 - Patches: `patches/` via `cweagans/composer-patches`

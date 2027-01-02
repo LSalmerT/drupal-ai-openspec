@@ -88,6 +88,7 @@ resources without copies. Discovery does not load every skill into every request
 | `drupal-migrations` | D7-to-D11 upgrades, CSV/JSON API imports, custom plugins |
 | `drupal-paragraphs` | Accessing, rendering, altering paragraph entities |
 | `drupal-plugins` | Block, Field, Condition, Filter plugins with attributes |
+| [`drupal-project-install`](.claude/skills/drupal-project-install/SKILL.md) | Install a new Drupal 10/11 project with DDEV, preserve the toolkit, and verify private paths and site access |
 | `drupal-queries` | Database abstraction layer — Select, Insert, Update, Delete |
 | `drupal-render` | Render arrays, cache metadata, elements, markup safety |
 | `drupal-routes` | `routing.yml`, controllers, parameters, upcasting, links |
@@ -247,22 +248,24 @@ instructed to read the full rules; links alone do not automatically load their c
 
 **New project** (nothing to analyze yet):
 
+Use the [`drupal-project-install` skill](.claude/skills/drupal-project-install/SKILL.md)
+to install Drupal in the repository where you copied the toolkit, then generate
+`AGENTS.md` from the verified installation. This workflow is only for a new site,
+not an upgrade or replacement of an existing database. It runs Composer, PHP,
+and Drush inside DDEV; no host Composer installation is required.
+
 ```
-Read `AGENTS.example.md`, then help me create `AGENTS.md` for a new Drupal project.
-`CLAUDE.md` is already preconfigured; do not create, overwrite, or modify it.
-Ask me one section at a time about: DDEV project name, module prefix, theme name,
-custom modules, configuration sync directory, environment-specific config split
-directories (if any), hosting platform, base branch, and CI/CD setup. Also ask me to
-choose Drupal 10.1+ or Drupal 11. After I choose, consult the official Drupal system
-requirements and ask me to choose compatible PHP and MySQL versions; present
-only versions supported by that Drupal major version.
-Use my answers to create `AGENTS.md` and keep it consistent with the preconfigured
-`CLAUDE.md`. Include the selected Drupal, PHP, and MySQL versions and confirmed
-config sync and split paths; do not assume a `config/` directory.
-Read every rule in `.claude/rules/`. Preserve one section per rule in `AGENTS.md`,
-with a short, accurate summary and a relative Markdown link to its full file.
-Keep the instruction to read and follow the full rules, not just their summaries.
-Once I confirm `AGENTS.md`, delete `AGENTS.example.md` from the project root.
+Use the `drupal-project-install` skill to install a new Drupal project in this
+repository. Follow its full procedure and verification checks, ask me for missing
+decisions one section at a time, and confirm the plan before installing.
+
+After verifying the
+installation, generate `AGENTS.md` using the template, actual project files, and
+my confirmed decisions; do not invent values or treat template examples as facts.
+Ask me about any remaining project conventions needed for the document.
+Preserve one summary and relative link per rule, including the instruction to
+read and follow the full rules.
+Show me `AGENTS.md` for review and delete `AGENTS.example.md` only after I approve.
 ```
 
 **Existing project** (the AI analyzes the codebase first):

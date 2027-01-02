@@ -9,7 +9,7 @@
 set -u
 
 ROOT_DIR="${CLAUDE_PROJECT_DIR:-$(pwd)}"
-EXPECTED_THEME_DIR="$(find "${ROOT_DIR}/docroot/themes/custom" -mindepth 1 -maxdepth 1 -type d 2>/dev/null | head -1)"
+EXPECTED_THEME_DIR="$(find "${ROOT_DIR}/web/themes/custom" -mindepth 1 -maxdepth 1 -type d 2>/dev/null | head -1)"
 
 print_line() {
   printf '%s\n' "$1"
@@ -45,5 +45,5 @@ if git -C "${ROOT_DIR}" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
 fi
 
 if [ -z "${EXPECTED_THEME_DIR}" ]; then
-  print_line "Notice: no theme found under docroot/themes/custom/"
+  print_line "Notice: no theme found under web/themes/custom/"
 fi

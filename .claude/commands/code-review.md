@@ -98,9 +98,9 @@ If no changed files → tell the user and stop.
 ## Step 3 — Run PHPCS on changed PHP files
 
 Filter changed files to those in PHPCS scope:
-- `docroot/modules/custom/`
-- `docroot/themes/custom/`
-- `docroot/sites/default/settings.php`
+- `web/modules/custom/`
+- `web/themes/custom/`
+- `web/sites/default/settings.php`
 
 For each matching file, run:
 

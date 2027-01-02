@@ -12,7 +12,7 @@ Perform a comprehensive security audit of the Drupal site.
 
 If a path is provided, focus the audit on that module or directory. Otherwise, audit the entire site.
 
-> **Path note:** Commands below use `docroot/` as the web root. Adjust to match your project layout (common alternatives: `web/`, `html/`).
+> **Path note:** Commands below use `web/` as the web root. Adjust to match your project layout (common alternatives: `web/`, `html/`).
 
 ## Audit Steps
 
@@ -48,13 +48,13 @@ Check for:
 
 ```bash
 # Check settings.php is not writable
-ls -la docroot/sites/default/settings.php
+ls -la web/sites/default/settings.php
 
 # Check files directory permissions
-ls -la docroot/sites/default/files/
+ls -la web/sites/default/files/
 
 # Look for PHP files in files directory (should be NONE)
-find docroot/sites/default/files -name "*.php" -type f
+find web/sites/default/files -name "*.php" -type f
 ```
 
 **Expected:**
@@ -85,20 +85,20 @@ Scan custom modules for security issues:
 
 ```bash
 # Find potential SQL injection (string concatenation in queries)
-grep -r "db_query.*\$" docroot/modules/custom/
-grep -r '->query.*".*\$' docroot/modules/custom/
+grep -r "db_query.*\$" web/modules/custom/
+grep -r '->query.*".*\$' web/modules/custom/
 
 # Find potential XSS (raw output without sanitization)
-grep -r "#markup.*\$" docroot/modules/custom/
-grep -r "Markup::create.*\$" docroot/modules/custom/
+grep -r "#markup.*\$" web/modules/custom/
+grep -r "Markup::create.*\$" web/modules/custom/
 
 # Find hardcoded credentials
-grep -ri "password\s*=" docroot/modules/custom/
-grep -ri "api_key\s*=" docroot/modules/custom/
-grep -ri "secret" docroot/modules/custom/
+grep -ri "password\s*=" web/modules/custom/
+grep -ri "api_key\s*=" web/modules/custom/
+grep -ri "secret" web/modules/custom/
 
 # Find static service calls (testability/security smell)
-grep -r "\\Drupal::" docroot/modules/custom/src/
+grep -r "\\Drupal::" web/modules/custom/src/
 ```
 
 ### 7. Check Drupal Security Settings
@@ -176,7 +176,7 @@ drush en security_review
 drush security:review
 
 # PHP CodeSniffer with security sniffs
-phpcs docroot/modules/custom/
+phpcs web/modules/custom/
 
 # Composer audit
 composer audit

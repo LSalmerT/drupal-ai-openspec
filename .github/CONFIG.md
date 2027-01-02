@@ -7,9 +7,7 @@ Copilot's native locations without generated copies.
 ## Project instructions
 
 [`copilot-instructions.md`](copilot-instructions.md) points to the project-root
-`AGENTS.md`. Generate that file using
-[`AGENTS.example.md`](../AGENTS.example.md) and the prompts in the
-[main README](../README.md#3-generate-your-agentsmd).
+[`AGENTS.md`](../AGENTS.md), which contains this project's conventions.
 
 `AGENTS.md` contains project-specific conventions and an index of shared rules.
 Do not concatenate skills into `copilot-instructions.md`.
@@ -77,4 +75,4 @@ version has loaded them.
 
 See the official [skill locations](https://code.visualstudio.com/docs/agents/reference/agent-skills-reference#_skill-locations),
 [instruction formats](https://code.visualstudio.com/docs/agents/reference/custom-instructions-reference#_supported-formats-and-locations),
-and the [main README](../README.md) for the full adoption workflow.
+and the [site README](../README.md) for Drupal setup and usage.

@@ -15,7 +15,7 @@ and verify that fixes work correctly.
 
 ## Test Conventions
 
-- **Location**: `docroot/modules/custom/{module}/tests/src/ExistingSite/`
+- **Location**: `tests/src/ExistingSite/`
 - **Base class**: `weitzman\DrupalTestTraits\ExistingSiteBase`
 - **Bootstrap**: `vendor/weitzman/drupal-test-traits/src/bootstrap-fast.php`
 - **Naming**: `{Description}Test.php`

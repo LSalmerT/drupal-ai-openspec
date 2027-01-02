@@ -48,7 +48,10 @@ mutagen_enabled: true  # macOS/Windows performance
 ## Troubleshooting
 
 **`ddev composer create-project` fails ("not allowed to be present"):**
-Move extra dirs out temporarily (`.claude/`, `.git/`), run create-project, move back.
+Keep existing files in place. For new Drupal projects in a non-empty repository,
+follow [drupal-project-install](../drupal-project-install/SKILL.md): generate
+with `ddev exec composer` in an empty temporary container directory, then
+integrate its contents without overwriting existing files.
 
 **Port conflicts:**
 ```bash

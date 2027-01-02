@@ -1,7 +1,7 @@
 ---
 applyTo: "**"
 name: frontend
-description: Frontend conventions — SDC components, Twig templates, libraries, and theme tooling
+description: Frontend conventions — Twig templates, libraries, and theme tooling
 ---
 
 # Frontend Rules
@@ -10,17 +10,7 @@ description: Frontend conventions — SDC components, Twig templates, libraries,
 
 ## Theme Location
 
-`docroot/themes/custom/YOUR_THEME/` — Storybook 9 + ViteJS 6, PostCSS, ESLint, Stylelint, Prettier.
-
-## Components (SDC)
-
-- All UI components live in `components/` as Single Directory Components (SDC)
-- Prefer SDC components over ad-hoc Twig templates
-- Each component has its own directory: `components/my-component/`
-  - `my-component.twig` — template
-  - `my-component.component.yml` — component definition
-  - `my-component.css` (PostCSS) — scoped styles
-  - `my-component.js` (optional) — behavior
+`web/themes/custom/YOUR_THEME/`
 
 ## Twig
 
@@ -39,8 +29,4 @@ description: Frontend conventions — SDC components, Twig templates, libraries,
 
 - Lint JS with ESLint, CSS with Stylelint — both run in CI
 - Format with Prettier — run before committing
-- Storybook is the development environment for components — build components there first
 
-## Storybook-First
-
-Develop new components in Storybook before wiring them into Drupal templates. This keeps components decoupled and testable in isolation.

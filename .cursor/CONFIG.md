@@ -25,9 +25,7 @@ loaded when relevant, rather than being treated as always-on rules.
 
 ### Project rules
 
-Generate the project-root `AGENTS.md` using
-[`AGENTS.example.md`](../AGENTS.example.md) and the prompts in the
-[main README](../README.md#3-generate-your-agentsmd).
+Use the project-root [`AGENTS.md`](../AGENTS.md) for this project's conventions.
 Cursor supports `AGENTS.md` as project instructions. Its rule summaries and
 links instruct the agent to read the full shared rules in
 [`.claude/rules/`](../.claude/rules/).
@@ -51,4 +49,4 @@ Verify skill discovery in Cursor's settings and confirm that `AGENTS.md` is
 included in the agent's instructions. Preserve symlinks when copying or checking
 out the toolkit.
 
-See the [main README](../README.md) for the complete adoption workflow.
+See the [site README](../README.md) for Drupal setup and usage.

@@ -129,9 +129,9 @@ ULI=$(drush uli) && echo "$ULI" && open "$ULI"
 ### 8. Run PHPCS on changed files
 
 From the changed files list gathered in step 2, filter to PHP files that fall within PHPCS scope:
-- `docroot/modules/custom/`
-- `docroot/themes/custom/`
-- `docroot/sites/default/settings.php`
+- `web/modules/custom/`
+- `web/themes/custom/`
+- `web/sites/default/settings.php`
 
 For each matching file, run:
 ```bash

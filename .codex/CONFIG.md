@@ -33,5 +33,5 @@ additional links. If a change does not appear, restart Codex and check its skill
 list.
 
 See the [official Codex skills documentation](https://developers.openai.com/codex/skills/)
-for supported locations and discovery behavior, and the
-[main README](../README.md) for the full list of available skills.
+for supported locations and discovery behavior. Available skills are in
+[`.claude/skills/`](../.claude/skills/).

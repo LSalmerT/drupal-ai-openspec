@@ -12,7 +12,7 @@ Analyze site performance configuration and identify optimization opportunities.
 
 If a module path is provided, focus analysis on that module's code. Otherwise, check site-wide performance settings and scan all custom modules.
 
-> **Path note:** Commands below use `docroot/` as the web root. Adjust to match your project layout (common alternatives: `web/`, `html/`). Similarly, `docroot/modules/custom/` assumes the standard custom modules location — update if yours differs.
+> **Path note:** Commands below use `web/` as the web root. Adjust to match your project layout (common alternatives: `web/`, `html/`). Similarly, `web/modules/custom/` assumes the standard custom modules location — update if yours differs.
 
 ## Performance Analysis Steps
 
@@ -80,11 +80,11 @@ Search for missing cache metadata:
 
 ```bash
 # Find render arrays without cache metadata
-grep -r "#markup" docroot/modules/custom/ | grep -v "#cache"
+grep -r "#markup" web/modules/custom/ | grep -v "#cache"
 
 # Find entity queries that might need caching
-grep -r "getQuery" docroot/modules/custom/
-grep -r "entityQuery" docroot/modules/custom/
+grep -r "getQuery" web/modules/custom/
+grep -r "entityQuery" web/modules/custom/
 ```
 
 Every render array should include `#cache` with appropriate:
@@ -96,11 +96,11 @@ Every render array should include `#cache` with appropriate:
 
 ```bash
 # Find potential N+1 patterns (loading entities in loops)
-grep -r "->load(" docroot/modules/custom/ | head -20
-grep -r "entity_load" docroot/modules/custom/ | head -20
+grep -r "->load(" web/modules/custom/ | head -20
+grep -r "entity_load" web/modules/custom/ | head -20
 
 # Find queries inside foreach
-grep -rB5 "->load(" docroot/modules/custom/ | grep -A5 "foreach"
+grep -rB5 "->load(" web/modules/custom/ | grep -A5 "foreach"
 ```
 
 **Fix N+1 patterns:**
@@ -127,7 +127,7 @@ Common views issues:
 
 ```bash
 # Services without caching expensive operations
-grep -r "public function get" docroot/modules/custom/src/Service/ | head -20
+grep -r "public function get" web/modules/custom/src/Service/ | head -20
 ```
 
 Expensive operations (API calls, complex queries) should use static caching:
@@ -162,11 +162,11 @@ For heavy processing:
 
 ```bash
 # Check library definitions
-find docroot/modules/custom -name "*.libraries.yml" -exec cat {} \;
+find web/modules/custom -name "*.libraries.yml" -exec cat {} \;
 
 # Look for inline JS/CSS (should use libraries)
-grep -r "<script" docroot/modules/custom/templates/
-grep -r "<style" docroot/modules/custom/templates/
+grep -r "<script" web/modules/custom/templates/
+grep -r "<style" web/modules/custom/templates/
 ```
 
 Best practices:

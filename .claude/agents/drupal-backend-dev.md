@@ -29,8 +29,8 @@ target core version. If the version cannot be determined, ask before choosing a
 version-specific API.
 
 Key conventions for this project:
-- Custom modules live in `docroot/modules/custom/`
-- Custom theme is `docroot/themes/custom/{theme_name}/`
+- Custom modules live in `web/modules/custom/`
+- Custom theme is `web/themes/custom/{theme_name}/`
 - Use DDEV for local development (`ddev drush`, `ddev composer`)
 - Follow Drupal coding standards
 - Twig templates follow Drupal naming conventions

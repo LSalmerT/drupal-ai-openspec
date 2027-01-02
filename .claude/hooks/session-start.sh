@@ -10,7 +10,7 @@ set -u
 
 ROOT_DIR="${CLAUDE_PROJECT_DIR:-$(pwd)}"
 DDEV_CONFIG="${ROOT_DIR}/.ddev/config.yaml"
-EXPECTED_THEME_DIR="$(find "${ROOT_DIR}/docroot/themes/custom" -mindepth 1 -maxdepth 1 -type d 2>/dev/null | head -1)"
+EXPECTED_THEME_DIR="$(find "${ROOT_DIR}/web/themes/custom" -mindepth 1 -maxdepth 1 -type d 2>/dev/null | head -1)"
 DOCKER_READY=1
 
 print_line() {
@@ -51,7 +51,7 @@ print_repo_context() {
   fi
 
   if [ -z "${EXPECTED_THEME_DIR}" ]; then
-    print_line "Notice: no theme found under docroot/themes/custom/"
+    print_line "Notice: no theme found under web/themes/custom/"
   fi
 }
 
