@@ -200,37 +200,78 @@ These steps apply both to new Drupal projects and to projects that already exist
 
 ### 1. Copy the AI toolkit
 
-**Existing projects:** before copying, verify that the destination project has none of `.github/`, `.claude/`, `.codex/`, `.cursor/`, `openspec/`, `CLAUDE.md`, `AGENTS.md` or `AGENTS.example.md`. The copy commands below would overwrite or mix with them, and `openspec/` would be mixed with the starter one. If any exist, stop and merge manually instead of copying.
+Copy the shared base, then only the integrations for the AI tools you intend to
+use. You can enable more tools later; unused integrations are not required.
+
+**Existing projects:** before each copy, check that its destination does not
+already exist, including as a symlink. If it exists, inspect and merge manually
+instead of overwriting or mixing files. An existing directory for an AI tool you
+will not use does not prevent copying the shared base.
+
+#### Shared base (all AI tools)
+
+Despite its name, `.claude/` is the shared source of skills, rules, agents, and
+commands used by the integrations. It is native to Claude Code; other tools use
+the setup in step 2. Claude-specific settings and hooks in that directory do not
+automatically activate in other tools.
+
+Check the shared destinations first:
 
 ```bash
 cd /path/to/your-project
-ls -d .github .claude .codex .cursor openspec CLAUDE.md AGENTS.md AGENTS.example.md 2>/dev/null
+ls -d .claude openspec AGENTS.md AGENTS.example.md 2>/dev/null
 ```
 
 The command above must print nothing. Then copy the toolkit:
 
 ```bash
 cp -r /path/to/this-repo/.claude /path/to/your-project/.claude
-cp -r /path/to/this-repo/.codex /path/to/your-project/.codex
-cp -r /path/to/this-repo/.cursor /path/to/your-project/.cursor
-cp -r /path/to/this-repo/.github /path/to/your-project/.github
 cp -r /path/to/this-repo/openspec /path/to/your-project/openspec
-cp /path/to/this-repo/CLAUDE.md /path/to/your-project/CLAUDE.md
+cp /path/to/this-repo/AGENTS.example.md /path/to/your-project/AGENTS.example.md
 ```
 
 The copied `openspec/` directory is the starter structure (`config.yaml`, `specs/`, `changes/`). It does not include the OpenSpec skills or commands for your AI tool: each person generates those in step 4 with `openspec init`.
 
-`CLAUDE.md` is preconfigured and copied above. Copy `AGENTS.example.md` as template input for step 3:
+`AGENTS.example.md` is the template for `AGENTS.md`, generated in step 3 after
+making the skills and rules available.
+
+#### Optional AI integrations
+
+Run only the commands for your selected tools, after checking the corresponding
+destination. Preserve symlinks when copying directories.
+
+**Claude Code only:** copy the preconfigured project-instruction entry point.
+The shared `.claude/` directory above already provides its native configuration.
 
 ```bash
-cp /path/to/this-repo/AGENTS.example.md /path/to/your-project/AGENTS.example.md
+cp /path/to/this-repo/CLAUDE.md /path/to/your-project/CLAUDE.md
 ```
 
-`AGENTS.md` is generated in step 3, after making the skills and rules available.
+**OpenAI Codex only:** copy its integration guide; step 2 exposes the shared skills
+through `.agents/skills/`.
+
+```bash
+cp -r /path/to/this-repo/.codex /path/to/your-project/.codex
+```
+
+**Cursor only:** copy its integration guide; step 2 exposes the shared skills
+through `.cursor/skills/`.
+
+```bash
+cp -r /path/to/this-repo/.cursor /path/to/your-project/.cursor
+```
+
+**GitHub Copilot only:** copy its instructions, rule links, and integration guide.
+If `.github/` already exists (for example, with CI workflows), merge these files
+manually without replacing the existing directory.
+
+```bash
+cp -r /path/to/this-repo/.github /path/to/your-project/.github
+```
 
 ### 2. Make the skills and rules available to your AI tool
 
-Skills live in `.claude/skills/` and are native to Claude Code, which needs no extra steps. For the other tools, follow each setup guide (run from the project root, once per clone):
+Skills live in `.claude/skills/` and are native to Claude Code, which needs no extra steps. For each other tool you selected in step 1, follow its setup guide (run from the project root, once per clone). Skip guides for tools you will not use:
 
 - **OpenAI Codex:** [`.codex/CONFIG.md`](.codex/CONFIG.md)
 - **Cursor:** [`.cursor/CONFIG.md`](.cursor/CONFIG.md)
